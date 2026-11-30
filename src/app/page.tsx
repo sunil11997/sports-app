@@ -55,6 +55,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth, useUser } from '@/firebase';
 import { initiateAnonymousSignIn, initiateSignOut } from '@/firebase/non-blocking-login';
 import { cn, isBirthdayToday, transliterateEnglishToMarathi } from '@/lib/utils';
+import { triggerHaptic } from '@/lib/haptics';
 import { format, subDays } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { usePWA } from '@/components/providers/pwa-provider';
@@ -537,13 +538,13 @@ export default function WaghambaApp() {
     
     return (
       <div className={cn("min-h-screen flex flex-col bg-background pb-[calc(5.5rem+env(safe-area-inset-bottom))]", isGroundMode && "ground-mode")}>
-        <header className="sticky top-0 bg-white/90 backdrop-blur-xl border-b py-2.5 sm:py-3 px-3 sm:px-6 z-50 shadow-sm safe-area-top">
+        <header className="sticky top-0 ios-blur border-b border-border/60 py-2.5 sm:py-3 px-3 sm:px-6 z-50 safe-area-top">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 sm:gap-3 cursor-pointer min-w-0 shrink" onClick={() => setStage('selector')}>
               <div className="relative w-8 h-8 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center bg-white rounded-xl border shadow-sm p-0.5 overflow-hidden">
                 <Image src={LOGO_PATH} alt="Logo" width={40} height={40} unoptimized className="object-contain w-full h-full" priority />
               </div>
-              <h1 className="text-xs sm:text-base font-display font-black uppercase text-primary leading-none tracking-tight truncate max-w-[120px] xs:max-w-[170px] sm:max-w-none">
+              <h1 className="text-sm sm:text-lg font-display font-bold text-foreground leading-none tracking-tight truncate max-w-[130px] xs:max-w-[180px] sm:max-w-none">
                 {selectedSection === 'sports' ? "Sports Hub" : "Student Registry"}
               </h1>
             </div>
@@ -569,7 +570,7 @@ export default function WaghambaApp() {
                 )}
                 title="मैदान मोड (High-Contrast Sunlight Mode)"
               >
-                <Sun className={cn("w-3.5 h-3.5", isGroundMode ? "text-slate-950 animate-spin" : "text-amber-600")} />
+                <Sun className={cn("w-4 h-4", isGroundMode ? "text-slate-950" : "text-amber-600")} />
                 <span className="hidden sm:inline">{isGroundMode ? "मैदान चालू" : "मैदान मोड"}</span>
               </button>
 
@@ -579,7 +580,7 @@ export default function WaghambaApp() {
                   className="h-8 w-8 sm:w-auto px-0 sm:px-3 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1.5 text-[10px] font-black tracking-wide border border-emerald-500/30 transition-all active-scale"
                   title="ॲप इन्स्टॉल करा (Install App)"
                 >
-                  <Download className="w-3.5 h-3.5 text-emerald-600 animate-bounce" />
+                  <Download className="w-4 h-4 text-emerald-600" />
                   <span className="hidden sm:inline">इन्स्टॉल</span>
                 </button>
               )}
@@ -907,19 +908,19 @@ export default function WaghambaApp() {
           />
         </main>
 
-        <nav className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-xl border-t h-[calc(4.25rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] px-1 sm:px-2 z-50 shadow-[0_-2px_10px_rgba(0,0,0,0.05)]">
+        <nav className="fixed bottom-0 inset-x-0 ios-blur border-t border-border/60 h-[calc(4.25rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] px-1 sm:px-2 z-50">
           <div className="h-full flex items-center justify-around md:justify-center md:gap-8 max-w-7xl mx-auto w-full">
             {sportsTabs.map((tab) => (
               <button 
                 key={tab.id} 
-                onClick={() => setActiveTab(tab.id)} 
+                onClick={() => { triggerHaptic('light'); setActiveTab(tab.id); }} 
                 data-active={activeTab === tab.id} 
                 className={cn("google-nav-item flex-1 min-w-0 max-w-[72px] sm:max-w-[90px] flex flex-col items-center gap-0.5 transition-all", activeTab === tab.id ? "text-primary" : "text-muted-foreground")}
               >
-                <div className={cn("google-nav-icon w-10 h-7 sm:w-14 sm:h-8 flex items-center justify-center rounded-full transition-all", activeTab === tab.id ? "bg-primary/10 text-primary" : "hover:bg-muted")}>
+                <div className={cn("google-nav-icon flex items-center justify-center transition-transform", activeTab === tab.id ? "text-primary scale-105" : "text-muted-foreground")}>
                   <tab.icon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0" />
                 </div>
-                <span className="google-nav-label text-[9px] sm:text-[10px] font-bold sm:font-black uppercase tracking-tight truncate w-full text-center leading-tight px-0.5">{tab.label}</span>
+                <span className={cn("google-nav-label text-[10px] sm:text-[11px] tracking-tight truncate w-full text-center leading-tight px-0.5", activeTab === tab.id ? "font-semibold" : "font-medium")}>{tab.label}</span>
               </button>
             ))}
           </div>

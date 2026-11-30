@@ -6,6 +6,7 @@ import type { Player } from '@/lib/types';
 import { TableSkeleton } from '@/components/ui/loading-skeletons';
 import { isBirthdayToday, cn } from '@/lib/utils';
 import { BirthdayBanner } from './dashboard/BirthdayBanner';
+import { AppleHealthSummaryCard } from './dashboard/AppleHealthSummaryCard';
 import { PlayerSearch } from './dashboard/PlayerSearch';
 import { PlayerTable } from './dashboard/PlayerTable';
 import { PlayerEditDialog } from './dashboard/PlayerEditDialog';
@@ -158,6 +159,14 @@ export function Dashboard({
 
   return (
     <div className="space-y-4 sm:space-y-6 animate-in fade-in duration-500">
+      <AppleHealthSummaryCard
+        players={sectionPlayers}
+        activeCount={auditCounts.active}
+        storeData={store?.data}
+        section={section}
+        isMarathiView={isMarathiView}
+      />
+
       <BirthdayBanner
         birthdays={birthdaysToday}
         isMarathiView={isMarathiView}
