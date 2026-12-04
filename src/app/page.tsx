@@ -173,6 +173,11 @@ const TournamentFixturesHub = dynamic(
   { ssr: false, loading: () => <HubFallback /> }
 );
 
+const AshramMessNutritionModal = dynamic(
+  () => import('@/components/features/AshramMessNutritionModal').then((m) => m.AshramMessNutritionModal),
+  { ssr: false }
+);
+
 const translations = {
   English: {
     schoolName: "ASHRAM SHALA WAGHAMBA",
@@ -778,6 +783,7 @@ export default function WaghambaApp() {
                         { id: "fitness", label: "Fitness Evaluations", desc: "Physical test scores", icon: Activity, color: "bg-emerald-500" },
                         { id: "exams", label: "Institutional Exams", desc: "Term-wise grading", icon: FileText, color: "bg-amber-500" },
                         { id: "monthly-progress", label: "Monthly Progress", desc: "Athletic Metrics Registry", icon: TrendingUp, color: "bg-emerald-600" },
+                        { id: "poshan-ahar", label: "Poshan Ahar (पोषण आहार)", desc: "Ashram Mess Diet & Matchday Fueling", icon: Utensils, color: "bg-amber-600" },
                         { id: "ai", label: "AI Coaching Hub", desc: "Predictive Analytics", icon: BrainCircuit, color: "bg-purple-600" },
                       ],
                     },
@@ -813,6 +819,7 @@ export default function WaghambaApp() {
                           <Card key={item.id} onClick={() => {
                             if (item.id === "icard-module") setActiveTab("icard");
                             else if (item.id === "parent-share") setIsParentShareOpen(true);
+                            else if (item.id === "poshan-ahar") setIsNutritionModalOpen(true);
                             else setSubTab(item.id);
                           }} className="border-2 rounded-2xl sm:rounded-[2.5rem] p-5 sm:p-7 hover:border-primary transition-all cursor-pointer group active:scale-95 shadow-md hover:shadow-xl bg-white relative overflow-hidden">
                             <div className={cn("w-12 h-12 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl flex items-center justify-center mb-4 sm:mb-5 text-white shadow-md", item.color)}>
@@ -866,6 +873,12 @@ export default function WaghambaApp() {
               onClose={() => setIsParentShareOpen(false)} 
               store={schoolData} 
               initialPlayerId={sharePlayerId} 
+            />
+
+            <AshramMessNutritionModal
+              isOpen={isNutritionModalOpen}
+              onClose={() => setIsNutritionModalOpen(false)}
+              store={schoolData}
             />
 
             <TabsContent value="i-card" className="mt-0">

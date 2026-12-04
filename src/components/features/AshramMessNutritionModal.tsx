@@ -44,7 +44,11 @@ export function AshramMessNutritionModal({
   store
 }: AshramMessNutritionModalProps) {
   const [activeTab, setActiveTab] = useState<'weekly' | 'matchday' | 'hydration'>('weekly');
-  const [selectedDayIdx, setSelectedDayIdx] = useState<number>(0);
+  const [selectedDayIdx, setSelectedDayIdx] = useState<number>(() => {
+    const day = new Date().getDay();
+    const mapped = day === 0 ? 6 : day - 1;
+    return Math.max(0, Math.min(mapped, ASHRAM_MESS_WEEKLY_MENU.length - 1));
+  });
 
   const schoolProfile = store?.data?.schoolProfile || store?.schoolProfile;
   const schoolName = getOfficialSchoolName(schoolProfile, true);
@@ -189,21 +193,21 @@ export function AshramMessNutritionModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl max-h-[92vh] flex flex-col p-0 overflow-hidden bg-slate-900 border-slate-800 text-slate-100">
-        <DialogHeader className="p-5 border-b border-slate-800 bg-slate-950/80">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
+      <DialogContent className="w-[calc(100vw-1rem)] max-w-4xl max-h-[92dvh] flex flex-col p-0 overflow-hidden bg-slate-900 border-slate-800 text-slate-100 rounded-2xl">
+        <DialogHeader className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950/80">
+          <div className="flex flex-wrap items-center justify-between gap-3 pr-6">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
                 <Utensils className="w-5 h-5" />
               </div>
-              <div>
-                <DialogTitle className="text-lg font-black text-amber-400 tracking-tight flex items-center gap-2">
-                  आश्रम शाळा पोषण आहार नियोजन (Sports Mess Nutrition)
+              <div className="min-w-0">
+                <DialogTitle className="text-sm sm:text-lg font-black text-amber-400 tracking-tight flex flex-wrap items-center gap-2">
+                  आश्रम शाळा पोषण आहार नियोजन
                   <Badge className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px]">
                     Govt Ration Compatible
                   </Badge>
                 </DialogTitle>
-                <p className="text-xs text-slate-400 font-medium">
+                <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">
                   {schoolName} • शासकीय मेस रेशनवर आधारित दैनिक व सामना पूर्व पोषण
                 </p>
               </div>
@@ -211,6 +215,7 @@ export function AshramMessNutritionModal({
 
             <Button
               onClick={handlePrintDietChart}
+              size="sm"
               className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs gap-1.5 rounded-xl shadow-md"
             >
               <Printer className="w-4 h-4" />
@@ -219,20 +224,20 @@ export function AshramMessNutritionModal({
           </div>
         </DialogHeader>
 
-        <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-6">
+        <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 space-y-5">
           <Tabs value={activeTab} onValueChange={(v: any) => setActiveTab(v)}>
-            <TabsList className="bg-slate-950/70 border border-slate-800 p-1 w-full grid grid-cols-3 rounded-xl">
-              <TabsTrigger value="weekly" className="text-xs font-bold gap-2">
-                <Wheat className="w-3.5 h-3.5 text-amber-400" />
-                साप्ताहिक मेस वेळापत्रक (Weekly Menu)
+            <TabsList className="bg-slate-950/70 border border-slate-800 p-1 w-full grid grid-cols-3 h-auto gap-1 rounded-xl">
+              <TabsTrigger value="weekly" className="text-[11px] sm:text-xs font-bold gap-1.5 py-2 px-1.5 whitespace-normal text-center leading-tight data-[state=active]:bg-amber-500 data-[state=active]:text-slate-950 rounded-lg">
+                <Wheat className="w-3.5 h-3.5 shrink-0" />
+                <span>साप्ताहिक मेस</span>
               </TabsTrigger>
-              <TabsTrigger value="matchday" className="text-xs font-bold gap-2">
-                <Flame className="w-3.5 h-3.5 text-orange-400" />
-                सामना दिवस ऊर्जा नियोजन (Matchday Fueling)
+              <TabsTrigger value="matchday" className="text-[11px] sm:text-xs font-bold gap-1.5 py-2 px-1.5 whitespace-normal text-center leading-tight data-[state=active]:bg-orange-500 data-[state=active]:text-slate-950 rounded-lg">
+                <Flame className="w-3.5 h-3.5 shrink-0" />
+                <span>सामना दिवस</span>
               </TabsTrigger>
-              <TabsTrigger value="hydration" className="text-xs font-bold gap-2">
-                <HeartPulse className="w-3.5 h-3.5 text-emerald-400" />
-                हायड्रेशन व रिकव्हरी (Hydration Protocol)
+              <TabsTrigger value="hydration" className="text-[11px] sm:text-xs font-bold gap-1.5 py-2 px-1.5 whitespace-normal text-center leading-tight data-[state=active]:bg-emerald-500 data-[state=active]:text-slate-950 rounded-lg">
+                <HeartPulse className="w-3.5 h-3.5 shrink-0" />
+                <span>हायड्रेशन</span>
               </TabsTrigger>
             </TabsList>
 
