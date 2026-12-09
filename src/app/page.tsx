@@ -48,13 +48,15 @@ import {
   Lock,
   Award,
   Utensils,
-  Building2
+  Building2,
+  Search
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useAuth, useUser } from '@/firebase';
 import { initiateAnonymousSignIn, initiateSignOut } from '@/firebase/non-blocking-login';
-import { cn, isBirthdayToday, transliterateEnglishToMarathi } from '@/lib/utils';
+import { cn, isBirthdayToday, transliterateEnglishToMarathi, getAgeValidation } from '@/lib/utils';
 import { triggerHaptic } from '@/lib/haptics';
 import { format, subDays } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
@@ -168,6 +170,10 @@ const StudentSportsReportCard = dynamic(
   () => import('@/components/features/StudentSportsReportCard').then((m) => m.StudentSportsReportCard),
   { ssr: false, loading: () => <HubFallback /> }
 );
+const TournamentTeamHub = dynamic(
+  () => import('@/components/features/TournamentTeamHub').then((m) => m.TournamentTeamHub),
+  { ssr: false, loading: () => <HubFallback /> }
+);
 const TournamentFixturesHub = dynamic(
   () => import('@/components/features/TournamentFixturesHub').then((m) => m.TournamentFixturesHub),
   { ssr: false, loading: () => <HubFallback /> }
@@ -212,6 +218,12 @@ export default function WaghambaApp() {
   const [otpUser, setOtpUser] = useState<string | null>(null);
   
   const [isNutritionModalOpen, setIsNutritionModalOpen] = useState(false);
+  const [quickSearch, setQuickSearch] = useState("");
+  const navigateToStudentModule = useCallback((targetSubTab: string) => {
+    setActiveTab('students');
+    setSubTab(targetSubTab);
+    setQuickSearch('');
+  }, []);
   const schoolData = useSchoolData(true, activeTab);
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
@@ -361,8 +373,8 @@ export default function WaghambaApp() {
   }, [toast]);
 
   useEffect(() => {
-    if (activeTab === 'home') setSubTab('overview');
-    else if (activeTab === 'students') setSubTab('list');
+    // reset handled on bottom nav click
+    //
   }, [activeTab]);
 
   useEffect(() => {
@@ -652,6 +664,142 @@ export default function WaghambaApp() {
 
               {subTab === "overview" && (
                 <div className="space-y-6 sm:space-y-12">
+                  {/* Quick Search Bar */}
+                  <div className="relative">
+                    <div className="relative flex items-center">
+                      <Search className="w-4 h-4 sm:w-5 sm:h-5 text-primary/60 absolute left-4 pointer-events-none" />
+                      <Input
+                        value={quickSearch}
+                        onChange={(e) => setQuickSearch(e.target.value)}
+                        placeholder={language === 'Marathi' ? "विद्यार्थी नाव, G.R. किंवा विभाग शोधा (उदा. 2027, हजेरी, ID Card)..." : "Quick search student (name / G.R.) or jump to feature (e.g. 2027, attendance, id card)..."}
+                        className="h-12 sm:h-14 pl-11 pr-20 rounded-2xl border-2 border-primary/15 bg-white shadow-sm font-bold text-xs sm:text-sm focus-visible:ring-primary"
+                      />
+                      {quickSearch.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => setQuickSearch('')}
+                          className="absolute right-3 text-[10px] font-black uppercase px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+
+                    {quickSearch.trim().length > 0 && (() => {
+                      const q = quickSearch.toLowerCase().trim();
+                      const featureShortcuts = [
+                        { label: "2027-28 Eligibility & Teams Hub", desc: "Age Cut-off, U14/U17/U19 & Form-A", keywords: "2027 2028 team eligibility roster dso u14 u17 u19 category", action: () => navigateToStudentModule('tournament-team-hub') },
+                        { label: "Attendance Registry", desc: "Daily presence tracking", keywords: "attendance hajeeri present absent", action: () => navigateToStudentModule('attendance') },
+                        { label: "Official ID Cards", desc: "Player ID cards & printable forms", keywords: "id card icard identity", action: () => { setActiveTab('icard'); setQuickSearch(''); } },
+                        { label: "Daily Activity Report", desc: "Yoga, PT Mass & Drills Log", keywords: "daily report activity yoga pt", action: () => { setActiveTab('daily-report'); setQuickSearch(''); } },
+                        { label: "Sport Hub & Ground Practice", desc: "Kabaddi, Kho Kho, Volleyball & Drills", keywords: "sport game kabaddi kho volleyball practice", action: () => { setActiveTab('sport'); setQuickSearch(''); } },
+                        { label: "Fitness Evaluations", desc: "Physical test scores & Khelo India", keywords: "fitness bmi khelo india test", action: () => navigateToStudentModule('fitness') },
+                        { label: "Sports Certificates", desc: "Print merit & participation certificates", keywords: "certificate pramanpatra award", action: () => navigateToStudentModule('sports-certificates') },
+                        { label: "Standard Promotion", desc: "Promote students or issue TC", keywords: "promotion standard class tc", action: () => navigateToStudentModule('promotion') },
+                      ].filter(f => f.label.toLowerCase().includes(q) || f.keywords.includes(q));
+
+                      const matchedPlayers = (schoolData.data.players || []).filter((p: any) =>
+                        (p.name || '').toLowerCase().includes(q) ||
+                        (p.nameMarathi || '').includes(q) ||
+                        (p.generalRegisterNumber || '').toLowerCase().includes(q) ||
+                        (p.std || '').toString() === q
+                      ).slice(0, 6);
+
+                      return (
+                        <Card className="mt-2 p-3 sm:p-4 rounded-2xl border-2 border-primary/20 shadow-xl bg-white space-y-3 animate-in fade-in duration-200">
+                          {featureShortcuts.length > 0 && (
+                            <div className="space-y-1.5">
+                              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">Features</p>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {featureShortcuts.map((f) => (
+                                  <button
+                                    key={f.label}
+                                    type="button"
+                                    onClick={f.action}
+                                    className="flex items-center justify-between p-2.5 rounded-xl bg-primary/5 hover:bg-primary/10 text-left transition-colors"
+                                  >
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-black text-primary truncate">{f.label}</p>
+                                      <p className="text-[10px] font-semibold text-muted-foreground truncate">{f.desc}</p>
+                                    </div>
+                                    <ChevronRight className="w-4 h-4 text-primary shrink-0" />
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {matchedPlayers.length > 0 && (
+                            <div className="space-y-1.5">
+                              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">Students (2027-28 Category)</p>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {matchedPlayers.map((p: any) => {
+                                  const age2027 = getAgeValidation(p.dob, 2027);
+                                  return (
+                                    <button
+                                      key={p.id}
+                                      type="button"
+                                      onClick={() => { setSubTab('roster'); setQuickSearch(''); }}
+                                      className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-left transition-colors border border-slate-200"
+                                    >
+                                      <div className="min-w-0">
+                                        <p className="text-xs font-black text-slate-900 truncate">{p.nameMarathi || p.name}</p>
+                                        <p className="text-[10px] font-bold text-muted-foreground truncate">
+                                          Std {p.std} &bull; {p.gender === 'Female' ? 'Girls' : 'Boys'} &bull; G.R. {p.generalRegisterNumber || '-'}
+                                        </p>
+                                      </div>
+                                      <Badge className="bg-emerald-600 text-white font-black text-[10px] shrink-0 ml-2">
+                                        {age2027?.eligibilityType || 'Pending'}
+                                      </Badge>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {featureShortcuts.length === 0 && matchedPlayers.length === 0 && (
+                            <p className="text-xs font-bold text-muted-foreground text-center py-2">
+                              No matching student or feature found.
+                            </p>
+                          )}
+                        </Card>
+                      );
+                    })()}
+                  </div>
+
+                  {/* Today's Tasks */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between px-1">
+                      <h3 className="text-xs sm:text-sm font-black uppercase tracking-widest text-primary">
+                        {language === 'Marathi' ? "आजची कामे (Today's Tasks)" : "Today's Tasks"}
+                      </h3>
+                      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">1-Tap Actions</span>
+                    </div>
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                      {[
+                        { label: language === 'Marathi' ? "आजची हजेरी" : "Today's Attendance", desc: "Mark daily presence", icon: CalendarDays, color: "bg-blue-600", action: () => navigateToStudentModule('attendance') },
+                        { label: language === 'Marathi' ? "२०२७-२८ संघ व गट" : "2027-28 Teams & DSO", desc: "U14 / U17 / U19 Sort", icon: ShieldCheck, color: "bg-emerald-600", action: () => navigateToStudentModule('tournament-team-hub') },
+                        { label: language === 'Marathi' ? "दैनिक अहवाल" : "Daily Report", desc: "Yoga, PT & Drills", icon: FileText, color: "bg-amber-600", action: () => setActiveTab('daily-report') },
+                        { label: language === 'Marathi' ? "ओळखपत्र (ID Card)" : "Official ID Cards", desc: "Print player cards", icon: IdCard, color: "bg-indigo-600", action: () => setActiveTab('icard') },
+                      ].map((task) => (
+                        <Card
+                          key={task.label}
+                          onClick={task.action}
+                          className="border-2 border-primary/15 rounded-2xl p-3.5 sm:p-4 hover:border-primary transition-all cursor-pointer active:scale-95 shadow-sm hover:shadow-md bg-white flex items-center gap-3"
+                        >
+                          <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm", task.color)}>
+                            <task.icon className="w-5 h-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs sm:text-sm font-black text-primary leading-tight truncate">{task.label}</p>
+                            <p className="text-[10px] font-bold text-muted-foreground truncate mt-0.5">{task.desc}</p>
+                          </div>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+
                   <Card className="rounded-2xl sm:rounded-[3.5rem] bg-primary p-5 sm:p-12 text-white shadow-2xl relative overflow-hidden border-none">
                     <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-12 items-center">
                       <div className="lg:col-span-7 space-y-5 sm:space-y-8">
@@ -791,7 +939,7 @@ export default function WaghambaApp() {
                       title: "Sports & Tournaments",
                       items: [
                         { id: "tournament-fixtures", label: "Tournament Fixtures", desc: "स्पर्धा वेळापत्रक, बाद फेरी व गुणतालिका", icon: Trophy, color: "bg-blue-700" },
-                        { id: "eligibility-roster", label: "DSO Eligibility Roster", desc: "Age Cut-off & U14/U17/U19 Validator", icon: ShieldCheck, color: "bg-blue-800" },
+                        { id: "tournament-team-hub", label: "Tournament & Team Hub (2027-28)", desc: "Eligibility Cut-off, U14/U17/U19 Squads & Form-A", icon: ShieldCheck, color: "bg-blue-800" },
                         { id: "position-jersey", label: "Jersey & Position Chart", desc: "Tactical Indian Sports Tracker", icon: Shirt, color: "bg-emerald-700" },
                         { id: "scoreboard-module", label: "Live Match Scoreboard", desc: "Digital Kabaddi, Volleyball & Kho-Kho Board", icon: Trophy, color: "bg-amber-500" },
                         { id: "equipment-inventory", label: "Equipment & Kit Inventory", desc: "साहित्य नोंद, वाटप-जमा व वार्षिक मागणी", icon: Package, color: "bg-amber-700" },
@@ -848,7 +996,7 @@ export default function WaghambaApp() {
                     {subTab === "sports-report-cards" && <StudentSportsReportCard store={schoolData} />}
                     {subTab === "tournament-fixtures" && <TournamentFixturesHub store={schoolData} />}
                     {subTab === "equipment-inventory" && <EquipmentInventoryHub store={schoolData} />}
-                    {subTab === "eligibility-roster" && <TeamEligibilityRoster store={schoolData} />}
+                    {(subTab === "eligibility-roster" || subTab === "tournament-team-hub") && <TournamentTeamHub store={schoolData} />}
                     {subTab === "position-jersey" && <PlayerPositionJerseyManager store={schoolData} />}
                     {subTab === "scoreboard-module" && <MatchScoreboard store={schoolData} />}
                     {subTab === "icard-module" && <PlayerIDCardManager store={schoolData} section={selectedSection || 'general'} />}
@@ -881,7 +1029,7 @@ export default function WaghambaApp() {
               store={schoolData}
             />
 
-            <TabsContent value="i-card" className="mt-0">
+            <TabsContent value="i-card-unused" className="hidden">
               <PlayerIDCardManager store={schoolData} />
             </TabsContent>
 
@@ -926,7 +1074,12 @@ export default function WaghambaApp() {
             {sportsTabs.map((tab) => (
               <button 
                 key={tab.id} 
-                onClick={() => { triggerHaptic('light'); setActiveTab(tab.id); }} 
+                onClick={() => {
+                  triggerHaptic('light');
+                  setActiveTab(tab.id);
+                  if (tab.id === 'home') setSubTab('overview');
+                  else if (tab.id === 'students') setSubTab('list');
+                }} 
                 data-active={activeTab === tab.id} 
                 className={cn("google-nav-item flex-1 min-w-0 max-w-[72px] sm:max-w-[90px] flex flex-col items-center gap-0.5 transition-all", activeTab === tab.id ? "text-primary" : "text-muted-foreground")}
               >

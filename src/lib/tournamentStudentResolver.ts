@@ -156,7 +156,7 @@ export function findStudentInMasterRegistry(p: any): SchoolStudent | undefined {
  * Canonically determines a student's official Under (वयोगट) Category
  * (१४ वर्षाखालील / १७ वर्षाखालील / १९ वर्षाखालील) with zero cross-contamination.
  */
-export function getStudentUnderCategory(player: any, genderFallback?: string): UnderCategoryInfo {
+export function getStudentUnderCategory(player: any, genderFallback?: string, refYear: number = 2026): UnderCategoryInfo {
   const masterStudent = findStudentInMasterRegistry(player);
   
   // Resolve Gender
@@ -208,7 +208,7 @@ export function getStudentUnderCategory(player: any, genderFallback?: string): U
   // 2. Check DOB (from player or master registry)
   const dobCandidate = player.dob || masterStudent?.dob;
   if (dobCandidate && dobCandidate !== '-' && dobCandidate !== '---') {
-    const ageVal = getAgeValidation(dobCandidate, 2026);
+    const ageVal = getAgeValidation(dobCandidate, refYear);
     if (ageVal) {
       if (ageVal.eligibilityType === 'U14' || (ageVal.ageYears > 0 && ageVal.ageYears < 14)) {
         return {
@@ -328,8 +328,8 @@ export function getStudentUnderCategory(player: any, genderFallback?: string): U
  * Accurately determines the official Marathi Age Group (वयोगट)
  * Strictly returns '१४ वर्षाखालील मुले/मुली', '१७ वर्षाखालील मुले/मुली', or '१९ वर्षाखालील मुले/मुली'
  */
-export function getPlayerAgeCategoryLabel(player: any, genderFallback?: string): string {
-  return getStudentUnderCategory(player, genderFallback).marathiLabel;
+export function getPlayerAgeCategoryLabel(player: any, genderFallback?: string, refYear: number = 2026): string {
+  return getStudentUnderCategory(player, genderFallback, refYear).marathiLabel;
 }
 
 /**

@@ -223,7 +223,7 @@ export function TournamentRosters({ store, preselectedSport }: { store: any, pre
       schoolName: schoolName || DEFAULT_SCHOOL_MR,
       sportName: sportMr,
       selectedSportKey: selectedSport,
-      academicYear: "2026-27",
+      academicYear: academicYearLabel,
       teacherName: teacherName || "क्रीडा शिक्षक",
       uDise: DEFAULT_UDISE,
       taluka: DEFAULT_TALUKA
@@ -238,12 +238,16 @@ export function TournamentRosters({ store, preselectedSport }: { store: any, pre
 
   const isAthletics = isAthleticsSixSport(selectedSport);
 
+  // Academic Season Reference Year (2027 => 2027-28 cutoff 31 Dec 2027)
+  const [refYear, setRefYear] = useState<number>(2027);
+  const academicYearLabel = refYear === 2027 ? "2027-28" : "2026-27";
+
   // Underwise List Filter State: allows showing ONLY the selected under list
   const [selectedUnderFilter, setSelectedUnderFilter] = useState<'all' | 'U14' | 'U17' | 'U19'>('all');
 
   const getCategory = useCallback((p: any) => {
-    return getStudentUnderCategory(p).rosterCategoryKey;
-  }, []);
+    return getStudentUnderCategory(p, undefined, refYear).rosterCategoryKey;
+  }, [refYear]);
 
   const categories = useMemo(() => ['Girls U14', 'Boys U14', 'Girls U17', 'Boys U17', 'Girls Senior', 'Boys Senior'], []);
 
@@ -360,7 +364,7 @@ export function TournamentRosters({ store, preselectedSport }: { store: any, pre
 
     const filterAndScore = (genderType: 'Male' | 'Female') => {
       let pool = allStorePlayers.filter((p: any) => {
-        const studentCat = getStudentUnderCategory(p);
+        const studentCat = getStudentUnderCategory(p, undefined, refYear);
         if (studentCat.ageType !== resolvedAgeType) return false;
         return genderType === 'Female' ? studentCat.gender === 'Female' : studentCat.gender === 'Male';
       });
@@ -398,7 +402,7 @@ export function TournamentRosters({ store, preselectedSport }: { store: any, pre
       }
 
       return finalList.slice(0, 12).map((p, idx): SheetRow => {
-        const catLabel = getPlayerAgeCategoryLabel(p, genderType);
+        const catLabel = getPlayerAgeCategoryLabel(p, genderType, refYear);
         const resolved = resolveStudentDetails(p, sportMr, catLabel);
         return {
           id: p.id || `p-${idx}`,
@@ -439,7 +443,7 @@ export function TournamentRosters({ store, preselectedSport }: { store: any, pre
       girlsCatLabel,
       combinedCatLabel
     };
-  }, [store, customSrNumbers, selectedUnderFilter]);
+  }, [store, customSrNumbers, selectedUnderFilter, refYear]);
 
   // Master Tournament Unique Players Calculation (deduplicated, first boys then girls, total count)
   // Strictly only players from 12-player tournament squads (no duplicates, no general students)
@@ -925,7 +929,7 @@ export function TournamentRosters({ store, preselectedSport }: { store: any, pre
       schoolName,
       sportName: sportMr,
       selectedSportKey: selectedSport,
-      academicYear: "2026-27",
+      academicYear: academicYearLabel,
       teacherName,
       uDise: DEFAULT_UDISE,
       taluka: DEFAULT_TALUKA,
@@ -948,7 +952,7 @@ export function TournamentRosters({ store, preselectedSport }: { store: any, pre
       schoolName,
       sportName: sportMr,
       selectedSportKey: selectedSport,
-      academicYear: "2026-27",
+      academicYear: academicYearLabel,
       teacherName,
       uDise: DEFAULT_UDISE,
       taluka: DEFAULT_TALUKA,
@@ -971,7 +975,7 @@ export function TournamentRosters({ store, preselectedSport }: { store: any, pre
       schoolName,
       sportName: sportMr,
       selectedSportKey: selectedSport,
-      academicYear: "2026-27",
+      academicYear: academicYearLabel,
       teacherName,
       uDise: DEFAULT_UDISE,
       taluka: DEFAULT_TALUKA,
@@ -1384,7 +1388,7 @@ export function TournamentRosters({ store, preselectedSport }: { store: any, pre
       schoolName,
       sportName: "सर्व खेळ",
       selectedSportKey: "All",
-      academicYear: "2026-27",
+      academicYear: academicYearLabel,
       teacherName,
       uDise: DEFAULT_UDISE,
       taluka: DEFAULT_TALUKA
@@ -1426,7 +1430,7 @@ export function TournamentRosters({ store, preselectedSport }: { store: any, pre
       schoolName,
       sportName: "सर्व खेळ",
       selectedSportKey: "All",
-      academicYear: "2026-27",
+      academicYear: academicYearLabel,
       teacherName,
       uDise: DEFAULT_UDISE,
       taluka: DEFAULT_TALUKA
@@ -1713,6 +1717,16 @@ export function TournamentRosters({ store, preselectedSport }: { store: any, pre
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <Select value={refYear.toString()} onValueChange={(val) => setRefYear(parseInt(val, 10))}>
+            <SelectTrigger className="h-8 sm:h-9 rounded-xl px-3 text-xs font-black bg-amber-50 text-amber-900 border-amber-300 w-auto min-w-[175px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="2027" className="font-bold text-xs">📅 2027-28 (31 Dec 2027)</SelectItem>
+              <SelectItem value="2026" className="font-bold text-xs">📅 2026-27 (31 Dec 2026)</SelectItem>
+            </SelectContent>
+          </Select>
+
           <Button
             type="button"
             size="sm"

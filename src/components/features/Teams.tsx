@@ -4,7 +4,8 @@ import React, { useMemo, useCallback, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Printer, Users, MessageSquare, Crown, Shield, FileText } from 'lucide-react';
+import { Printer, Users, MessageSquare, Crown, Shield, FileText, Calendar } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn, getAgeValidation, getOfficialSchoolName, getTeacherName, transliterateEnglishToMarathi } from '@/lib/utils';
 import { OfficialTournamentSheetModal } from './OfficialTournamentSheetModal';
 
@@ -14,6 +15,7 @@ import { TRIBAL_DEV_LOGO_B64, AMRIT_MAHOTSAV_LOGO_B64 } from '@/lib/headerLogos'
 export function Teams({ store, preselectedSport }: { store: any, preselectedSport?: string }) {
   const players = store.data.players;
   const [selectedSport, setSelectedSport] = useState(preselectedSport || 'All');
+  const [refYear, setRefYear] = useState<number>(2027);
   const [isOfficialModalOpen, setIsOfficialModalOpen] = useState(false);
   const [modalCategory, setModalCategory] = useState<string>('Boys U14');
   const [modalPlayers, setModalPlayers] = useState<any[]>([]);
@@ -25,22 +27,30 @@ export function Teams({ store, preselectedSport }: { store: any, preselectedSpor
   };
   
   const getCategory = useCallback((p: any) => {
-    const ageVal = getAgeValidation(p.dob);
-    const age = ageVal ? ageVal.ageYears : (parseInt(p.age) || 0);
-    if (!age || age <= 0 || isNaN(age)) return 'Age Pending';
+    const ageVal = getAgeValidation(p.dob, refYear);
     const gender = p.gender === 'Female' ? 'मुली (Girls)' : 'मुले (Boys)';
+    if (ageVal) {
+      if (ageVal.eligibilityType === 'U14') return `${gender} U14`;
+      if (ageVal.eligibilityType === 'U17') return `${gender} U17`;
+      if (ageVal.eligibilityType === 'U19') return `${gender} Senior (U19)`;
+      if (ageVal.eligibilityType === 'Overage') return `${gender} Overage (>19)`;
+    }
+    const age = parseInt(p.age) || 0;
+    if (!age || age <= 0 || isNaN(age)) return 'Age Pending';
     if (age < 14) return `${gender} U14`;
     if (age < 17) return `${gender} U17`;
     return `${gender} Senior (U19)`;
-  }, []);
+  }, [refYear]);
 
   const categories = useMemo(() => [
     'मुले (Boys) U14', 
-    'मुले (Boys) U17', 
-    'मुले (Boys) Senior (U19)', 
     'मुली (Girls) U14', 
+    'मुले (Boys) U17', 
     'मुली (Girls) U17', 
-    'मुली (Girls) Senior (U19)', 
+    'मुले (Boys) Senior (U19)', 
+    'मुली (Girls) Senior (U19)',
+    'मुले (Boys) Overage (>19)',
+    'मुली (Girls) Overage (>19)',
     'Age Pending'
   ], []);
   
@@ -50,6 +60,14 @@ export function Teams({ store, preselectedSport }: { store: any, preselectedSpor
       if (preselectedSport && !p.sports?.includes(preselectedSport)) return;
       const cat = getCategory(p);
       if (map[cat]) map[cat].push(p);
+    });
+    Object.keys(map).forEach((cat) => {
+      map[cat].sort((a: any, b: any) => {
+        const stdA = parseInt(String(a.std || '0').replace(/\D/g, ''), 10) || 0;
+        const stdB = parseInt(String(b.std || '0').replace(/\D/g, ''), 10) || 0;
+        if (stdA !== stdB) return stdA - stdB;
+        return (a.name || '').localeCompare(b.name || '');
+      });
     });
     return map;
   }, [players, preselectedSport, categories, getCategory]);
@@ -67,7 +85,7 @@ export function Teams({ store, preselectedSport }: { store: any, preselectedSpor
       return `${i + 1}. ${displayName} (इयत्ता ${p.std} वी)${role}`;
     }).join('\n');
 
-    const msg = `*${schoolName}*\n*अधिकृत शालेय क्रीडा संघ निवड (Official Squad Roster)*\n\n*क्रीडा प्रकार:* ${preselectedSport || 'सर्व खेळ'}\n*वयोगट वर्ग:* ${cat}\n*क्रीडा शिक्षक:* ${teacherName}\n------------------------------\n*निवडलेले खेळाडू (${squad.length}):*\n${playerListText}\n------------------------------\nवाघंबा स्पोर्ट्स हब डिजिटल प्रणाली`;
+    const msg = `*${schoolName}*\n*अधिकृत शालेय क्रीडा संघ निवड (${refYear}-${(refYear + 1) % 100})*\n\n*क्रीडा प्रकार:* ${preselectedSport || 'सर्व खेळ'}\n*वयोगट वर्ग:* ${cat}\n*कट-ऑफ तारीख:* ३१ डिसेंबर ${refYear}\n*क्रीडा शिक्षक:* ${teacherName}\n------------------------------\n*निवडलेले खेळाडू (${squad.length}):*\n${playerListText}\n------------------------------\nवाघंबा स्पोर्ट्स हब डिजिटल प्रणाली`;
 
     const encoded = encodeURIComponent(msg);
     if (typeof window !== 'undefined') {
@@ -213,6 +231,16 @@ export function Teams({ store, preselectedSport }: { store: any, preselectedSpor
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Select value={refYear.toString()} onValueChange={(val) => setRefYear(parseInt(val, 10))}>
+            <SelectTrigger className="bg-white/15 border-white/25 text-white font-black text-xs h-12 rounded-2xl w-[225px] shadow-xl">
+              <Calendar className="w-4 h-4 mr-1.5 text-amber-400 shrink-0" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="2027" className="font-bold text-xs">2027-28 (Cut-off: 31 Dec 2027)</SelectItem>
+              <SelectItem value="2026" className="font-bold text-xs">2026-27 (Cut-off: 31 Dec 2026)</SelectItem>
+            </SelectContent>
+          </Select>
           <Button 
             onClick={() => handleOpenOfficialSheet('Boys U14', players)}
             className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black uppercase text-xs tracking-wider h-12 px-5 rounded-2xl shadow-xl flex items-center gap-2"
@@ -275,7 +303,7 @@ export function Teams({ store, preselectedSport }: { store: any, preselectedSpor
                   <tbody className="divide-y divide-slate-100">
                     {groups[cat].map((p, i) => {
                       const skill = store.data.sportSkills?.[`${p.id}_${preselectedSport || p.sports?.[0]}`];
-                      const ageVal = getAgeValidation(p.dob);
+                      const ageVal = getAgeValidation(p.dob, refYear);
                       const age = ageVal ? ageVal.ageYears : (parseInt(p.age) || 0);
                       const displayName = p.nameMarathi || transliterateEnglishToMarathi(p.name) || p.name;
                       return (

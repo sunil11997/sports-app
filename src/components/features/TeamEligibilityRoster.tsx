@@ -56,14 +56,14 @@ const SPORTS_LIST = [
 ];
 
 const ACADEMIC_YEARS = [
+  { label: '2027 - 2028 (Cut-off: 31 Dec 2027)', year: 2027 },
   { label: '2026 - 2027 (Cut-off: 31 Dec 2026)', year: 2026 },
   { label: '2025 - 2026 (Cut-off: 31 Dec 2025)', year: 2025 },
-  { label: '2027 - 2028 (Cut-off: 31 Dec 2027)', year: 2027 },
 ];
 
 export function TeamEligibilityRoster({ store, preselectedSport }: { store: any; preselectedSport?: string }) {
   const [selectedSport, setSelectedSport] = useState(preselectedSport || 'All');
-  const [refYear, setRefYear] = useState<number>(2026);
+  const [refYear, setRefYear] = useState<number>(2027);
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('All');
   const [selectedGenderFilter, setSelectedGenderFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -92,42 +92,67 @@ export function TeamEligibilityRoster({ store, preselectedSport }: { store: any;
     });
   }, [players, refYear, selectedSport, store?.data?.healthIncidents]);
 
-  // Filtered list
+  // Filtered & category-sorted list
   const filteredPlayers = useMemo(() => {
-    return evaluatedPlayers.filter((p: any) => {
-      // Sport filter
-      if (selectedSport !== 'All') {
-        if (!p.sports || !p.sports.includes(selectedSport)) return false;
-      }
+    const categoryOrder: Record<string, number> = {
+      U14: 1,
+      U17: 2,
+      U19: 3,
+      Underage: 4,
+      Overage: 5,
+      Pending: 6,
+    };
 
-      // Gender filter
-      if (selectedGenderFilter !== 'All') {
-        if (p.gender !== selectedGenderFilter) return false;
-      }
+    return evaluatedPlayers
+      .filter((p: any) => {
+        // Sport filter
+        if (selectedSport !== 'All') {
+          if (!p.sports || !p.sports.includes(selectedSport)) return false;
+        }
 
-      // Category filter
-      if (selectedCategoryFilter !== 'All') {
-        if (selectedCategoryFilter === 'U14' && p.ageVal?.eligibilityType !== 'U14') return false;
-        if (selectedCategoryFilter === 'U17' && p.ageVal?.eligibilityType !== 'U17') return false;
-        if (selectedCategoryFilter === 'U19' && p.ageVal?.eligibilityType !== 'U19') return false;
-        if (selectedCategoryFilter === 'Overage' && p.ageVal?.eligibilityType !== 'Overage') return false;
-        if (selectedCategoryFilter === 'Underage' && p.ageVal?.eligibilityType !== 'Underage') return false;
-        if (selectedCategoryFilter === 'Eligible' && !p.ageVal?.eligible) return false;
-      }
+        // Gender filter
+        if (selectedGenderFilter !== 'All') {
+          if (p.gender !== selectedGenderFilter) return false;
+        }
 
-      // Search Query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchName = (p.name || '').toLowerCase().includes(q);
-        const matchMarathi = (p.marathiName || '').includes(q);
-        const matchGR = (p.generalRegisterNumber || '').toLowerCase().includes(q);
-        const matchAadhaar = (p.aadharNumber || '').includes(q);
-        const matchStd = (p.std || '').toString().includes(q);
-        if (!matchName && !matchMarathi && !matchGR && !matchAadhaar && !matchStd) return false;
-      }
+        // Category filter
+        if (selectedCategoryFilter !== 'All') {
+          if (selectedCategoryFilter === 'U14' && p.ageVal?.eligibilityType !== 'U14') return false;
+          if (selectedCategoryFilter === 'U17' && p.ageVal?.eligibilityType !== 'U17') return false;
+          if (selectedCategoryFilter === 'U19' && p.ageVal?.eligibilityType !== 'U19') return false;
+          if (selectedCategoryFilter === 'Overage' && p.ageVal?.eligibilityType !== 'Overage') return false;
+          if (selectedCategoryFilter === 'Underage' && p.ageVal?.eligibilityType !== 'Underage') return false;
+          if (selectedCategoryFilter === 'Eligible' && !p.ageVal?.eligible) return false;
+        }
 
-      return true;
-    });
+        // Search Query
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase().trim();
+          const matchName = (p.name || '').toLowerCase().includes(q);
+          const matchMarathi = (p.marathiName || '').includes(q);
+          const matchGR = (p.generalRegisterNumber || '').toLowerCase().includes(q);
+          const matchAadhaar = (p.aadharNumber || '').includes(q);
+          const matchStd = (p.std || '').toString().includes(q);
+          if (!matchName && !matchMarathi && !matchGR && !matchAadhaar && !matchStd) return false;
+        }
+
+        return true;
+      })
+      .sort((a: any, b: any) => {
+        const catA = categoryOrder[a.ageVal?.eligibilityType || 'Pending'] ?? 6;
+        const catB = categoryOrder[b.ageVal?.eligibilityType || 'Pending'] ?? 6;
+        if (catA !== catB) return catA - catB;
+
+        const genderA = a.gender === 'Female' ? 1 : 0;
+        const genderB = b.gender === 'Female' ? 1 : 0;
+        if (genderA !== genderB) return genderA - genderB;
+
+        const stdA = parseInt(String(a.std || '0').replace(/\D/g, ''), 10) || 0;
+        const stdB = parseInt(String(b.std || '0').replace(/\D/g, ''), 10) || 0;
+        if (stdA !== stdB) return stdA - stdB;
+
+        return (a.name || '').localeCompare(b.name || '');
+      });
   }, [evaluatedPlayers, selectedSport, selectedGenderFilter, selectedCategoryFilter, searchQuery]);
 
   // Stats
