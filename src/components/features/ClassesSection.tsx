@@ -60,8 +60,8 @@ export function ClassesSection({ store, language = 'English' }: { store: any; la
       setIsSyncing(true);
       const res = await store.importSchoolStudentsDatabase();
       toast({
-        title: "विद्यार्थी डेटा यशस्वीरित्या सिंक झाला! ✅",
-        description: `शासकीय आश्रमशाळा वाघंबा मधील ${res.added} नवीन विद्यार्थी जोडले व ${res.updated} विद्यार्थी माहिती अपडेट केली.`,
+        title: "विद्यमान विद्यार्थी माहिती सिंक झाली! ✅",
+        description: `अ‍ॅपमधील ${res.updated} विद्यार्थ्यांची मराठी नावे व माहिती अपडेट केली. (तुमचा विद्यार्थी क्रम सुरक्षित राहण्यासाठी नवीन विद्यार्थी आपोआप जोडले नाहीत.)`,
         className: "bg-emerald-600 text-white font-black",
       });
     } catch {
@@ -144,7 +144,7 @@ export function ClassesSection({ store, language = 'English' }: { store: any; la
             className="h-10 sm:h-11 px-4 sm:px-5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-md active-scale flex items-center gap-2"
           >
             {isSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            सर्व विद्यार्थी सिंक करा
+            विद्यमान विद्यार्थी सिंक करा
           </Button>
 
           <Button

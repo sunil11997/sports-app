@@ -1137,13 +1137,14 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
       return executeRestore(backupPayload, db, targetSchoolId || user.uid, selectedYear);
     },
 
-    importSchoolStudentsDatabase: async (targetStandard?: string): Promise<{ added: number; updated: number }> => {
+    importSchoolStudentsDatabase: async (targetStandard?: string, options?: { addMissing?: boolean }): Promise<{ added: number; updated: number }> => {
       if (!user || !db) return { added: 0, updated: 0 };
       const currentPlayers = aggregatedData.players || [];
       const studentsToSync = targetStandard && targetStandard !== 'all'
         ? WAGHAMBA_STUDENTS_DATA.filter((s) => s.std === targetStandard)
         : WAGHAMBA_STUDENTS_DATA;
 
+      const addMissing = Boolean(options?.addMissing);
       let added = 0;
       let updated = 0;
 
@@ -1157,13 +1158,16 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
         );
 
         const targetId = existing ? existing.id : `${targetSchoolId || user.uid}_std${st.std}_${st.rollNo.padStart(2, '0')}`;
+        if (!existing && !addMissing) {
+          continue;
+        }
         const cleanMarathi = correctMarathiFullName(st.nameMarathi);
 
         const payload: Partial<Player> = {
           ...(existing || {}),
           id: targetId,
-          std: st.std,
-          serialNumber: st.rollNo,
+          std: existing?.std || st.std,
+          serialNumber: existing?.serialNumber || st.rollNo,
           name: existing?.name || st.name,
           nameMarathi: cleanMarathi,
           motherName: existing?.motherName || st.motherName,

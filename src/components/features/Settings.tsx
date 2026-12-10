@@ -157,8 +157,8 @@ export function Settings({
       toast({
         title: language === 'Marathi' ? "शाळा विद्यार्थी डेटा सिंक झाला! ✅" : "School Roster Synced! ✅",
         description: language === 'Marathi' 
-          ? `शासकीय आश्रमशाळा वाघंबा मधील ${res.added} नवीन विद्यार्थी जोडले व ${res.updated} विद्यार्थी माहिती अपडेट केली.`
-          : `Successfully imported ${res.added} new students and updated ${res.updated} existing students from Waghamba school registry.`,
+          ? `अ‍ॅपमधील ${res.updated} विद्यमान विद्यार्थ्यांची मराठी नावे व माहिती अपडेट केली. (क्रम सुरक्षित ठेवण्यासाठी नवीन विद्यार्थी आपोआप जोडले नाहीत.)`
+          : `Updated ${res.updated} existing students with Marathi names/details. New PDF students were not auto-added so your sequence stays intact.`,
         className: "bg-emerald-600 text-white font-black"
       });
     } catch (e) {
