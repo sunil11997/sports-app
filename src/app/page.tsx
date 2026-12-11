@@ -49,7 +49,8 @@ import {
   Award,
   Utensils,
   Building2,
-  Search
+  Search,
+  Printer
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -168,6 +169,10 @@ const SportsCertificateGenerator = dynamic(
 );
 const StudentSportsReportCard = dynamic(
   () => import('@/components/features/StudentSportsReportCard').then((m) => m.StudentSportsReportCard),
+  { ssr: false, loading: () => <HubFallback /> }
+);
+const PrintCenter = dynamic(
+  () => import('@/components/features/PrintCenter').then((m) => m.PrintCenter),
   { ssr: false, loading: () => <HubFallback /> }
 );
 const TournamentTeamHub = dynamic(
@@ -517,6 +522,7 @@ export default function WaghambaApp() {
     { id: "home", label: t.home, icon: Home },
     { id: "sport", label: t.sport, icon: Trophy },
     { id: "daily-report", label: language === 'Marathi' ? "दैनिक अहवाल" : "Daily Report", icon: FileText },
+    { id: "print-center", label: language === 'Marathi' ? "प्रिंट हब" : "Print Hub", icon: Printer },
     { id: "students", label: t.students, icon: UsersRound },
     { id: "profile", label: t.profile, icon: UserCircle },
   ], [t, language]);
@@ -688,6 +694,7 @@ export default function WaghambaApp() {
                     {quickSearch.trim().length > 0 && (() => {
                       const q = quickSearch.toLowerCase().trim();
                       const featureShortcuts = [
+                        { label: "Universal Print Center", desc: "Print U14, U17 Boys, Height, Attendance, Best/Injured", keywords: "print u14 u17 boys age height tall attendance month year best bad injured", action: () => { setActiveTab('print-center'); setQuickSearch(''); } },
                         { label: "2027-28 Eligibility & Teams Hub", desc: "Age Cut-off, U14/U17/U19 & Form-A", keywords: "2027 2028 team eligibility roster dso u14 u17 u19 category", action: () => navigateToStudentModule('tournament-team-hub') },
                         { label: "Attendance Registry", desc: "Daily presence tracking", keywords: "attendance hajeeri present absent", action: () => navigateToStudentModule('attendance') },
                         { label: "Official ID Cards", desc: "Player ID cards & printable forms", keywords: "id card icard identity", action: () => { setActiveTab('icard'); setQuickSearch(''); } },
@@ -872,6 +879,10 @@ export default function WaghambaApp() {
 
             <TabsContent value="icard" className="mt-0">
               <PlayerIDCardManager store={schoolData} section={selectedSection || 'sports'} />
+            </TabsContent>
+
+            <TabsContent value="print-center" className="mt-0">
+              <PrintCenter store={schoolData} />
             </TabsContent>
 
             <TabsContent value="daily-report" className="mt-0">
