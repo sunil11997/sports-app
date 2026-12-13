@@ -261,6 +261,11 @@ export function AshramMessNutritionModal({
                 ))}
               </div>
 
+              {!activeDay ? (
+                <div className="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-8 text-center text-slate-400 text-xs font-bold">
+                  मेस आहार तक्ता डेटा उपलब्ध नाही. (No mess nutrition schedule data configured.)
+                </div>
+              ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Breakfast */}
                 <div className="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 space-y-2">
@@ -358,6 +363,7 @@ export function AshramMessNutritionModal({
                   </div>
                 </div>
               </div>
+              )}
             </TabsContent>
 
             {/* TAB 2: MATCHDAY TIMELINE */}

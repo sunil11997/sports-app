@@ -4,7 +4,7 @@
  * Private Firestore/Auth traffic is passed through directly to allow IndexedDB offline persistence.
  */
 
-const CACHE_NAME = 'wgb-sports-v6.3';
+const CACHE_NAME = 'wgb-sports-v6.4';
 
 // Essential Static Assets to pre-cache
 const STATIC_PRECACHE = [

@@ -51,15 +51,24 @@ export default function Error({
 
   const handleHardRefresh = () => {
     if (typeof window !== 'undefined') {
-      if ('caches' in window && window.caches) {
-        window.caches.keys().then(names => {
-          Promise.all(names.map(name => window.caches.delete(name))).finally(() => {
-            window.location.href = '/';
-          });
-        });
-      } else {
-        window.location.href = '/';
+      const cleanupPromises: Promise<any>[] = [];
+      if ('serviceWorker' in navigator) {
+        cleanupPromises.push(
+          navigator.serviceWorker.getRegistrations().then((regs) =>
+            Promise.all(regs.map((r) => r.unregister()))
+          )
+        );
       }
+      if ('caches' in window && window.caches) {
+        cleanupPromises.push(
+          window.caches.keys().then((names) =>
+            Promise.all(names.map((name) => window.caches.delete(name)))
+          )
+        );
+      }
+      Promise.allSettled(cleanupPromises).finally(() => {
+        window.location.href = '/';
+      });
     }
   };
 
