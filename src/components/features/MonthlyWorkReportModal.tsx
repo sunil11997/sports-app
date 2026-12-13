@@ -226,10 +226,30 @@ export function MonthlyWorkReportModal({
     monthPhotos,
   ]);
 
-  // Reset manual edits when switching months
+  // Load saved monthly overrides from localStorage for selectedMonth
   useEffect(() => {
-    setEditedDetails({});
+    if (typeof window === "undefined") return;
+    try {
+      const saved = localStorage.getItem(`wgb_monthly_report_overrides_${selectedMonth}`);
+      setEditedDetails(saved ? JSON.parse(saved) : {});
+    } catch {
+      setEditedDetails({});
+    }
   }, [selectedMonth]);
+
+  // Auto-save edited details to localStorage + store.saveDailySummary
+  const handleDetailChange = (dateIso: string, val: string) => {
+    setEditedDetails((prev) => {
+      const next = { ...prev, [dateIso]: val };
+      try {
+        localStorage.setItem(`wgb_monthly_report_overrides_${selectedMonth}`, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    if (store?.saveDailySummary) {
+      store.saveDailySummary(dateIso, val, "Sunny");
+    }
+  };
 
   const effectiveRows = useMemo(
     () =>
@@ -523,10 +543,15 @@ export function MonthlyWorkReportModal({
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setEditedDetails({})}
+              onClick={() => {
+                setEditedDetails({});
+                try {
+                  localStorage.removeItem(`wgb_monthly_report_overrides_${selectedMonth}`);
+                } catch {}
+              }}
               className="h-8 text-xs font-bold rounded-lg"
             >
-              <RotateCcw className="w-3.5 h-3.5 mr-1" /> Reset
+              <RotateCcw className="w-3.5 h-3.5 mr-1" /> Auto-Sync Daily Logs
             </Button>
           </div>
         </div>
@@ -576,12 +601,7 @@ export function MonthlyWorkReportModal({
                       <td className="p-1.5">
                         <Input
                           value={row.details}
-                          onChange={(e) =>
-                            setEditedDetails((prev) => ({
-                              ...prev,
-                              [row.dateIso]: e.target.value,
-                            }))
-                          }
+                          onChange={(e) => handleDetailChange(row.dateIso, e.target.value)}
                           placeholder="या दिवसाचे कामकाज लिहा..."
                           className="h-8 text-xs font-medium border-slate-200 focus:border-indigo-500 bg-white"
                         />

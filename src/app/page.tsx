@@ -50,7 +50,8 @@ import {
   Utensils,
   Building2,
   Search,
-  Printer
+  Printer,
+  Camera
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -137,6 +138,10 @@ const ClassesSection = dynamic(
 );
 const DailyReport = dynamic(
   () => import('@/components/features/DailyReport').then((m) => m.DailyReport),
+  { ssr: false, loading: () => <HubFallback /> }
+);
+const TeacherAttendance = dynamic(
+  () => import('@/components/features/TeacherAttendance').then((m) => m.TeacherAttendance),
   { ssr: false, loading: () => <HubFallback /> }
 );
 const MatchScoreboard = dynamic(
@@ -522,6 +527,7 @@ export default function WaghambaApp() {
     { id: "home", label: t.home, icon: Home },
     { id: "sport", label: t.sport, icon: Trophy },
     { id: "daily-report", label: language === 'Marathi' ? "दैनिक अहवाल" : "Daily Report", icon: FileText },
+    { id: "teacher-attendance", label: language === 'Marathi' ? "शिक्षक हजेरी" : "Teacher Att.", icon: Camera },
     { id: "print-center", label: language === 'Marathi' ? "प्रिंट हब" : "Print Hub", icon: Printer },
     { id: "students", label: t.students, icon: UsersRound },
     { id: "profile", label: t.profile, icon: UserCircle },
@@ -887,6 +893,10 @@ export default function WaghambaApp() {
 
             <TabsContent value="daily-report" className="mt-0">
               <DailyReport store={schoolData} section={selectedSection || 'sports'} language={language} />
+            </TabsContent>
+
+            <TabsContent value="teacher-attendance" className="mt-0">
+              <TeacherAttendance store={schoolData} language={language} />
             </TabsContent>
 
             <TabsContent value="students" className="mt-0 space-y-6 sm:space-y-8 animate-in fade-in duration-700">
