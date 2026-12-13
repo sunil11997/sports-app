@@ -11,7 +11,6 @@ import { Toaster } from "@/components/ui/toaster";
 export const metadata: Metadata = {
   title: "Waghamba Sports Hub",
   description: "Institutional Physical Education & Sports Management System",
-  manifest: "/manifest.webmanifest",
   icons: {
     icon: "/icon-192.png",
     shortcut: "/icon-192.png",
@@ -42,6 +41,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
         <script
           dangerouslySetInnerHTML={{
             __html: `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredPwaPrompt=e;});`,

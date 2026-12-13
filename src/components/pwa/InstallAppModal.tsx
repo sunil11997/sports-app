@@ -168,6 +168,17 @@ export function InstallAppModal() {
               </div>
             ) : !isInstallable ? (
               <div className="space-y-3">
+                {typeof window !== 'undefined' && window.location.hostname.includes('-git-') && (
+                  <div className="bg-amber-500/15 border border-amber-400/40 rounded-2xl p-3.5 space-y-1">
+                    <p className="text-xs font-black text-amber-300">
+                      ⚠️ Vercel Preview URL Detected
+                    </p>
+                    <p className="text-[11px] text-amber-100/90 leading-relaxed">
+                      Vercel Preview URLs (<code className="font-mono">*-git-main-*.vercel.app</code>) redirect <code className="font-mono">/sw.js</code> to Vercel SSO, which blocks PC PWA installation. Open your main <strong>Production URL</strong> (or disable Vercel Deployment Protection) to install.
+                    </p>
+                  </div>
+                )}
+
                 <div className="bg-slate-800/90 border border-emerald-500/30 rounded-2xl p-4 space-y-2.5">
                   <p className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                     <Laptop className="w-4 h-4" /> Computer / Laptop (Chrome / Edge):
