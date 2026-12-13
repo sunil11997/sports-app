@@ -858,8 +858,8 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
              <div className="absolute top-0 right-0 w-64 h-64 bg-accent/20 rounded-full translate-x-1/3 -translate-y-1/3 blur-3xl opacity-50" />
           </DialogHeader>
 
-          <ScrollArea className="flex-1">
-            <div className="p-10 space-y-10">
+          <div className="flex-1 min-h-0 overflow-auto overscroll-contain">
+            <div className="p-6 sm:p-10 space-y-10">
               {editingPlayer && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
                    <div className="lg:col-span-4 space-y-8">
@@ -1243,7 +1243,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                 </div>
               )}
             </div>
-          </ScrollArea>
+          </div>
 
           <DialogFooter className="p-6 sm:p-8 border-t bg-muted/10 shrink-0 flex items-center justify-between gap-4">
              <Button
@@ -1296,7 +1296,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
             </div>
           </DialogHeader>
 
-          <ScrollArea className="flex-1 p-6">
+          <div className="flex-1 min-h-0 overflow-auto overscroll-contain p-4 sm:p-6">
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
@@ -1536,7 +1536,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                 </div>
               </div>
             </div>
-          </ScrollArea>
+          </div>
 
           <DialogFooter className="p-4 border-t bg-muted/10 shrink-0">
             <Button onClick={handleDirectAddStudent} className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-black uppercase tracking-wider text-xs shadow-lg active-scale">
@@ -1565,8 +1565,8 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
             </div>
           </DialogHeader>
 
-          <ScrollArea className="flex-1 p-6">
-            <Table>
+          <div className="flex-1 min-h-0 overflow-auto overscroll-contain p-4 sm:p-6">
+            <Table className="min-w-[1020px]">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[90px] font-black text-xs text-center">{isMarathiView ? 'हजेरी क्र.' : 'Roll No'}</TableHead>
@@ -1722,7 +1722,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                 })}
               </TableBody>
             </Table>
-          </ScrollArea>
+          </div>
 
           <DialogFooter className="p-4 border-t bg-muted/10 shrink-0">
             <Button onClick={handleBatchWeightSave} className="w-full h-12 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-black uppercase tracking-wider text-xs shadow-lg active-scale">
@@ -1734,7 +1734,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
 
       {/* 3. QUICK WEIGHT EDIT DIALOG */}
       <Dialog open={!!quickWeightPlayer} onOpenChange={() => setQuickWeightPlayer(null)}>
-        <DialogContent className="sm:max-w-[500px] rounded-[2.5rem] p-6 space-y-6">
+        <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-auto rounded-[2.5rem] p-6 space-y-6">
           {quickWeightPlayer && (
             <>
               <DialogHeader>

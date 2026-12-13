@@ -167,21 +167,40 @@ export function InstallAppModal() {
                 </ol>
               </div>
             ) : !isInstallable ? (
-              <div className="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 space-y-3">
-                <p className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-                  <Smartphone className="w-4 h-4" /> Android / Chrome वर मॅन्युअल इन्स्टॉल:
-                </p>
-                <ol className="text-xs text-slate-300 space-y-2 list-decimal list-inside pl-1">
-                  <li>
-                    ब्राउझरच्या वरच्या उजव्या बाजूला असलेल्या तीन ठिपक्यांवर (
-                    <span className="font-mono font-bold text-white">⋮</span> Menu) टॅप करा.
-                  </li>
-                  <li>
-                    मेनूमधील &apos;<span className="text-white font-semibold">Install app</span>&apos; किंवा &apos;
-                    <span className="text-white font-semibold">Add to Home screen</span>&apos; निवडा.
-                  </li>
-                  <li>&apos;Install&apos; ची खात्री करा. ॲप तुमच्या फोनवर तयार होईल!</li>
-                </ol>
+              <div className="space-y-3">
+                <div className="bg-slate-800/90 border border-emerald-500/30 rounded-2xl p-4 space-y-2.5">
+                  <p className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                    <Laptop className="w-4 h-4" /> Computer / Laptop (Chrome / Edge):
+                  </p>
+                  <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside pl-1">
+                    <li>
+                      Address bar च्या उजव्या बाजूला असलेल्या{" "}
+                      <span className="font-mono font-bold text-white">⊕ Install</span> आयकॉनवर क्लिक करा.
+                    </li>
+                    <li>
+                      किंवा वरच्या उजव्या कोपऱ्यातील{" "}
+                      <span className="font-mono font-bold text-white">⋮ Menu</span> &rarr;{" "}
+                      <span className="text-white font-semibold">Cast, save, and share</span> &rarr;{" "}
+                      <span className="text-white font-semibold">Install Waghamba Sports Hub</span> निवडा.
+                    </li>
+                  </ol>
+                </div>
+
+                <div className="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 space-y-2.5">
+                  <p className="text-xs font-bold text-sky-400 flex items-center gap-1.5">
+                    <Smartphone className="w-4 h-4" /> Android / Mobile Chrome:
+                  </p>
+                  <ol className="text-xs text-slate-300 space-y-1.5 list-decimal list-inside pl-1">
+                    <li>
+                      ब्राउझरच्या वरच्या उजव्या बाजूला असलेल्या{" "}
+                      <span className="font-mono font-bold text-white">⋮ Menu</span> वर टॅप करा.
+                    </li>
+                    <li>
+                      मेनूमधील &apos;<span className="text-white font-semibold">Install app</span>&apos; किंवा &apos;
+                      <span className="text-white font-semibold">Add to Home screen</span>&apos; निवडा.
+                    </li>
+                  </ol>
+                </div>
               </div>
             ) : null}
 

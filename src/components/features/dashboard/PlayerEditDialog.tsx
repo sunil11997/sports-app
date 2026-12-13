@@ -402,7 +402,7 @@ export function PlayerEditDialog({
           </div>
         </DialogHeader>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-8 touch-pan-y scrollbar-thin">
+        <div className="flex-1 min-h-0 overflow-auto overscroll-contain p-4 sm:p-8 scrollbar-thin">
           <div className="space-y-6 max-w-2xl mx-auto">
             {/* Visual Documents Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

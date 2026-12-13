@@ -49,15 +49,17 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
       window.addEventListener('offline', handleOffline);
 
       // Check if already running in standalone PWA window
+      const mediaQuery = window.matchMedia('(display-mode: standalone)');
       const checkStandalone = () => {
         const isStandaloneMode = 
-          window.matchMedia('(display-mode: standalone)').matches || 
+          mediaQuery.matches || 
           (window.navigator as any).standalone === true ||
           document.referrer.includes('android-app://');
         setIsStandalone(isStandaloneMode);
       };
 
       checkStandalone();
+      mediaQuery.addEventListener?.('change', checkStandalone);
 
       // Capture native beforeinstallprompt event (including early pre-hydration capture)
       if ((window as any).__deferredPwaPrompt) {
@@ -117,6 +119,7 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
       window.addEventListener('unhandledrejection', onRejectionListener);
 
       return () => {
+        mediaQuery.removeEventListener?.('change', checkStandalone);
         window.removeEventListener('online', handleOnline);
         window.removeEventListener('offline', handleOffline);
         window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt as any);
@@ -132,16 +135,18 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
     }
 
     try {
-      // Show native Google Play / Chrome OS install prompt
-      deferredPrompt.prompt();
+      // Show native Chrome / Edge / Android install prompt
+      await deferredPrompt.prompt();
       const choiceResult = await deferredPrompt.userChoice;
+      (window as any).__deferredPwaPrompt = null;
+      setDeferredPrompt(null);
+      setIsInstallable(false);
       if (choiceResult.outcome === 'accepted') {
         console.log('User accepted native PWA install prompt');
         setIsStandalone(true);
+        return true;
       }
-      setDeferredPrompt(null);
-      setIsInstallable(false);
-      return true;
+      return false;
     } catch (err) {
       console.warn("PWA install prompt error:", err);
       return false;
