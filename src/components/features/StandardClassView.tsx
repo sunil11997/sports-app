@@ -1572,6 +1572,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                   <TableHead className="w-[150px] text-center font-black text-xs">{isMarathiView ? 'जन्मतारीख (DOB)' : 'Date of Birth (DOB)'}</TableHead>
                   <TableHead className="w-[100px] text-center font-black text-xs">{isMarathiView ? 'वजन (kg)' : 'Weight (kg)'}</TableHead>
                   <TableHead className="w-[100px] text-center font-black text-xs">{isMarathiView ? 'उंची (cm)' : 'Height (cm)'}</TableHead>
+                  <TableHead className="w-[70px] text-center font-black text-xs">{isMarathiView ? 'काढा' : 'Delete'}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -1669,6 +1670,28 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                           })}
                           className="h-10 text-center font-black text-xs rounded-lg border-2 border-primary/20 w-20 mx-auto"
                         />
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => {
+                            if (confirm(isMarathiView ? `${student.nameMarathi || student.name} या विद्यार्थ्याला कायमचे काढून टाकायचे का?` : `Are you sure you want to PERMANENTLY DELETE ${student.name}?`)) {
+                              store.deletePlayer(student.id);
+                              setBatchWeightMap((prev) => {
+                                const next = { ...prev };
+                                delete next[student.id];
+                                return next;
+                              });
+                              toast({ title: isMarathiView ? "विद्यार्थी काढला" : "Student Deleted", variant: "destructive" });
+                            }
+                          }}
+                          className="h-9 w-9 rounded-full text-destructive hover:bg-destructive/10 mx-auto"
+                          title={isMarathiView ? "विद्यार्थी काढून टाका" : "Delete Student"}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
                       </TableCell>
                     </TableRow>
                   );
