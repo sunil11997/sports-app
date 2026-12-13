@@ -38,10 +38,12 @@ import {
   ZoomIn,
   Sun,
   Moon,
-  Building2
+  Building2,
+  Calendar
 } from 'lucide-react';
 import { PracticePhotoViewer } from './PracticePhotoViewer';
 import { SchoolActivitiesDossierModal } from './SchoolActivitiesDossierModal';
+import { MonthlyWorkReportModal } from './MonthlyWorkReportModal';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { cn, parseMedicalLog, transliterateEnglishToMarathi } from '@/lib/utils';
@@ -61,6 +63,7 @@ export function DailyReport({ store, section, language = 'Marathi', preselectedS
 
   // Official Office Submission Dossier Modal State
   const [showDossierModal, setShowDossierModal] = useState(false);
+  const [showMonthlyReportModal, setShowMonthlyReportModal] = useState(false);
 
   // Custom Quick Log state
   const [customSport, setCustomSport] = useState(preselectedSport || "Yoga");
@@ -889,6 +892,9 @@ export function DailyReport({ store, section, language = 'Marathi', preselectedS
             </div>
             
             <div className="flex flex-wrap gap-2 self-stretch sm:self-end w-full sm:w-auto">
+              <Button onClick={() => setShowMonthlyReportModal(true)} className="flex-1 sm:flex-initial bg-amber-600 hover:bg-amber-700 text-white h-11 sm:h-12 rounded-xl sm:rounded-2xl font-black uppercase text-[11px] sm:text-xs tracking-wider shadow-lg active-scale px-3 sm:px-5 border border-amber-500">
+                <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5 text-white" /> मासिक अहवाल (Monthly Report)
+              </Button>
               <Button onClick={() => setShowDossierModal(true)} className="flex-1 sm:flex-initial bg-indigo-700 hover:bg-indigo-800 text-white h-11 sm:h-12 rounded-xl sm:rounded-2xl font-black uppercase text-[11px] sm:text-xs tracking-wider shadow-lg active-scale px-3 sm:px-5 border border-indigo-500">
                 <Building2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5 text-amber-300" /> कार्यालयीन अहवाल (Office Dossier)
               </Button>
@@ -1749,6 +1755,14 @@ export function DailyReport({ store, section, language = 'Marathi', preselectedS
         onClose={() => setShowDossierModal(false)}
         store={store}
         defaultDate={reportDate}
+      />
+
+      {/* Monthly Work Report Modal (Table + Photos + Principal Signature) */}
+      <MonthlyWorkReportModal
+        isOpen={showMonthlyReportModal}
+        onClose={() => setShowMonthlyReportModal(false)}
+        store={store}
+        defaultMonth={reportDate ? reportDate.slice(0, 7) : undefined}
       />
     </div>
   );
