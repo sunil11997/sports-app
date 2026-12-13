@@ -36,6 +36,7 @@ import {
   Sparkles,
   BookOpen,
   Wand2,
+  Trash2,
   RefreshCw
 } from 'lucide-react';
 import { MarathiStudentDirectoryModal } from '@/components/features/MarathiStudentDirectoryModal';
@@ -148,6 +149,42 @@ export function Settings({
   };
 
   const [isRemovingDuplicates, setIsRemovingDuplicates] = useState(false);
+  const [isClearingAllData, setIsClearingAllData] = useState(false);
+
+  const handleClearAllData = async () => {
+    const firstConfirm = confirm(
+      language === 'Marathi'
+        ? "चेतावणी: या क्रियेमुळे अ‍ॅपमधील सर्व विद्यार्थी, हजेरी, फिटनेस, आरोग्य व साहित्य डेटा कायमचा हटवला जाईल! पुढे जायचे का?"
+        : "WARNING: This will permanently delete ALL students, attendance, fitness, health, and equipment data from your app and database! Continue?"
+    );
+    if (!firstConfirm) return;
+    const secondConfirm = confirm(
+      language === 'Marathi'
+        ? "अंतिम खात्री: सर्व डेटा कायमचा हटवायचा का? (हा डेटा परत मिळवता येणार नाही)"
+        : "FINAL CONFIRMATION: Permanently erase ALL app data? This cannot be undone."
+    );
+    if (!secondConfirm) return;
+
+    try {
+      setIsClearingAllData(true);
+      const count = await schoolData.clearAllAppData();
+      toast({
+        title: language === 'Marathi' ? "सर्व डेटा यशस्वीरित्या हटवला!" : "All App Data Cleared!",
+        description: language === 'Marathi'
+          ? `सर्व स्थानिक व सर्व्हर नोंदी (${count}) स्वच्छ केल्या आहेत.`
+          : `Cleared all local cache and ${count} database records.`,
+        className: "bg-rose-600 text-white font-black",
+      });
+    } catch {
+      toast({
+        title: "Reset Error",
+        description: "Could not clear all data.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsClearingAllData(false);
+    }
+  };
 
   const handleRemoveDuplicates = async () => {
     try {
@@ -466,6 +503,14 @@ export function Settings({
               sublabel={language === 'Marathi' ? "ॲपमधील सर्व डुप्लिकेट विद्यार्थी कायमचे स्वच्छ करा" : "Scan & delete duplicate student records from database"} 
               onClick={handleRemoveDuplicates}
               disabled={isRemovingDuplicates}
+            />
+            <SettingsItem 
+              icon={Trash2} 
+              color="bg-rose-600" 
+              label={language === 'Marathi' ? "सर्व डेटा कायमचा हटवा (Factory Reset)" : "Delete All App Data (Factory Reset)"} 
+              sublabel={language === 'Marathi' ? "सर्व विद्यार्थी, हजेरी, फिटनेस व कॅशे डेटा कायमचा साफ करा" : "Permanently wipe all Firestore records, local cache & offline data"} 
+              onClick={handleClearAllData}
+              disabled={isClearingAllData}
             />
             <SettingsItem 
               icon={Sparkles} 

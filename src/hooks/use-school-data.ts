@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
-import { collection, doc, query, where, onSnapshot } from "firebase/firestore";
+import { collection, doc, query, where, onSnapshot, getDocs, deleteDoc } from "firebase/firestore";
 import { useFirestore, useDoc, useMemoFirebase, useUser, useCollection } from "@/firebase";
 import type {
   Player,
@@ -650,7 +650,9 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
         return next;
       });
       if (db) {
-        deleteDocumentNonBlocking(doc(db, "players", playerId));
+        if ((allPlayers || []).some((p) => p.id === playerId)) {
+          deleteDocumentNonBlocking(doc(db, "players", playerId));
+        }
       }
     },
 
@@ -1272,6 +1274,84 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
       }
 
       return duplicateIds.length;
+    },
+
+    clearAllAppData: async (): Promise<number> => {
+      let deletedCount = 0;
+
+      // 1. Clear all local React state & localStorage caches
+      setLocalPlayersOverrides({});
+      setLocalSchoolProfile({});
+      setAttendanceData({});
+      setFitnessData({});
+      setFitnessHistory({});
+      setSportSkillsData({});
+      setSkillsHistory({});
+      setGameRulesData({});
+      setExamConfigs({});
+      setPerformanceConfigs({});
+      setDailyReadinessData({});
+      setTacticalEventsData([]);
+      setGoalsData([]);
+      setReportPhotosData({});
+      setDailySummariesData({});
+      setDrillCompletionsData({});
+      setTeamPlans({});
+      setDrillCompletionsRaw([]);
+      setEquipmentListData([]);
+      setEquipmentIssuesData([]);
+      setEquipmentIndentsData([]);
+
+      if (typeof window !== 'undefined') {
+        try {
+          Object.keys(localStorage)
+            .filter((k) => k.startsWith('wgb_'))
+            .forEach((k) => localStorage.removeItem(k));
+        } catch (e) {}
+        try {
+          window.indexedDB?.deleteDatabase('wgb_offline_db');
+        } catch (e) {}
+      }
+
+      // 2. Delete all Firestore records for this school
+      if (db && user) {
+        const schoolId = targetSchoolId || user.uid;
+        const collectionsToWipe = [
+          'players',
+          'attendance_registry',
+          'fitness_registry',
+          'skills_registry',
+          'all_health_incidents',
+          'readiness_registry',
+          'goal_registry',
+          'drill_completions',
+          'report_photos',
+          'daily_summaries',
+          'team_plans',
+          'equipment_inventory',
+          'equipment_issues',
+          'equipment_indents',
+          'exam_configs',
+          'performance_configs',
+          'school_activities',
+          'teacher_attendance',
+          'master_auto_plans',
+        ];
+
+        for (const colName of collectionsToWipe) {
+          try {
+            const snap = await getDocs(query(collection(db, colName), where('schoolId', '==', schoolId)));
+            for (const d of snap.docs) {
+              await deleteDoc(d.ref);
+              deletedCount++;
+            }
+          } catch (e) {
+            console.warn(`Clear collection notice (${colName}):`, e);
+          }
+        }
+      }
+
+      return deletedCount;
     },
 
     syncOfflineAttendance,

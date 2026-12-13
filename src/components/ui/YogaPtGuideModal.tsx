@@ -28,6 +28,7 @@ import {
   Scale
 } from 'lucide-react';
 import { getYogaPtGuide } from '@/lib/yogaPtKnowledge';
+import { PtParadeSketch } from '@/components/ui/PtParadeSketch';
 import { 
   getCoachingDrillSpecs,
   OFFICIAL_SPORTS_RULES, 
@@ -55,9 +56,9 @@ export function YogaPtGuideModal({ guideName, sport, isOpen, onClose }: YogaPtGu
 
   if (!guideName) return null;
 
-  // 1. Check for Yoga / PT Mass specific guide
+  // 1. Check for Yoga / PT Mass / Parade specific guide
   const yogaGuide = getYogaPtGuide(guideName);
-  const isYogaOrPt = yogaGuide?.category === 'Yoga' || yogaGuide?.category === 'PT Mass';
+  const isYogaOrPt = yogaGuide?.category === 'Yoga' || yogaGuide?.category === 'PT Mass' || yogaGuide?.category === 'Parade';
 
   // 2. Fetch authoritative Structured Coaching Drill Specifications
   const structuredDrill: StructuredDrill | null = !isYogaOrPt 
@@ -330,8 +331,10 @@ export function YogaPtGuideModal({ guideName, sport, isOpen, onClose }: YogaPtGu
               </div>
             </div>
           ) : yogaGuide ? (
-            /* YOGA / PT MASS GUIDE TAB */
+            /* YOGA / PT MASS / PARADE GUIDE TAB */
             <div className="space-y-6 text-xs animate-in fade-in duration-300">
+              <PtParadeSketch drillName={yogaGuide.name} category={yogaGuide.category} />
+
               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-2">
                 <span className="text-[9.5px] font-black uppercase tracking-widest text-primary flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-accent" /> स्वरूप व प्रास्ताविक (Overview)

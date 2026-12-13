@@ -37,6 +37,7 @@ import {
   Award,
   FileText,
   MoreHorizontal,
+  Flag,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PlayerIDCardManager } from './PlayerIDCardManager';
@@ -66,6 +67,7 @@ import { Attendance } from './Attendance';
 const GAMES = [
   { id: 'Yoga', label: 'Yoga & Pranayama', icon: Sparkles, color: 'text-indigo-600', bg: 'bg-indigo-50' },
   { id: 'PT Mass', label: 'PT Mass & Exercises', icon: Activity, color: 'text-teal-600', bg: 'bg-teal-50' },
+  { id: 'Parade', label: 'Parade & March Past (संचलन)', icon: Flag, color: 'text-sky-600', bg: 'bg-sky-50' },
   { id: 'Kabaddi', label: 'Kabaddi', icon: Flame, color: 'text-orange-600', bg: 'bg-orange-50' },
   { id: 'Volleyball', label: 'Volleyball', icon: Trophy, color: 'text-blue-600', bg: 'bg-blue-50' },
   { id: 'Handball', label: 'Handball', icon: Target, color: 'text-emerald-600', bg: 'bg-emerald-50' },
@@ -139,8 +141,8 @@ export function GameHub({ store }: { store: any }) {
 
   if (!isMounted) return null;
 
-  // Dedicated Redesigned Hub for Yoga & Mass PT
-  if (selectedGame === 'Yoga' || selectedGame === 'PT Mass') {
+  // Dedicated Redesigned Hub for Yoga, Mass PT & Parade
+  if (selectedGame === 'Yoga' || selectedGame === 'PT Mass' || selectedGame === 'Parade') {
     return (
       <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
         <button

@@ -32,12 +32,13 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { YOGA_PT_KNOWLEDGE_BASE, YogaPtGuide } from '@/lib/yogaPtKnowledge';
+import { PtParadeSketch } from '@/components/ui/PtParadeSketch';
 import { HealthIncidents } from './HealthIncidents';
 import { format } from 'date-fns';
 
 interface YogaPtHubProps {
   store: any;
-  gameType: 'Yoga' | 'PT Mass';
+  gameType: 'Yoga' | 'PT Mass' | 'Parade';
   onBack?: () => void;
 }
 
@@ -49,12 +50,16 @@ export function YogaPtHub({ store, gameType, onBack }: YogaPtHubProps) {
   const [activeMainTab, setActiveMainTab] = useState<'drills' | 'injury'>('drills');
   
   const isYoga = gameType === 'Yoga';
+  const isParade = gameType === 'Parade';
 
   // Full Drills Lists
   const drillsList = isYoga ? [
     'Surya Namaskar', 'Tadasana', 'Vrikshasana', 'Bhujangasana', 'Padmasana',
     'Anulom Vilom', 'Kapalbhati', 'Shavasana', 'Trikonasana', 'Dhanurasana', 
     'Paschimottanasana', 'Vajrasana'
+  ] : isParade ? [
+    'Savdhan & Vishram', 'Left, Right & About Turn', 'Kadam Tal',
+    'Tej Chal', 'Salute & Flag March', 'Squad Formation & Dressing'
   ] : [
     'Mass PT Exercise No 1', 'Mass PT Exercise No 2', 'Mass PT Exercise No 3', 
     'Mass PT Exercise No 4', 'Mass PT Exercise No 5', 'Freehand Warm-up', 
@@ -106,9 +111,10 @@ export function YogaPtHub({ store, gameType, onBack }: YogaPtHubProps) {
     return (store.data.activities || []).filter((a: any) => 
       a.type?.toLowerCase() === gameType.toLowerCase() || 
       (isYoga && a.type?.toLowerCase().includes('yoga')) || 
-      (!isYoga && (a.type?.toLowerCase().includes('pt') || a.type?.toLowerCase().includes('mass')))
+      (isParade && a.type?.toLowerCase().includes('parade')) ||
+      (!isYoga && !isParade && (a.type?.toLowerCase().includes('pt') || a.type?.toLowerCase().includes('mass')))
     ).sort((a: any, b: any) => (b.date || "").localeCompare(a.date || ""));
-  }, [store.data.activities, gameType, isYoga]);
+  }, [store.data.activities, gameType, isYoga, isParade]);
 
   const toggleClass = (cls: string) => {
     setSelectedClasses(prev => 
@@ -267,7 +273,11 @@ export function YogaPtHub({ store, gameType, onBack }: YogaPtHubProps) {
                 Step 1: Choose {gameType} Skill
               </Badge>
               <h3 className="text-2xl font-black text-primary uppercase tracking-tight">
-                {isYoga ? 'योगासन प्रकार निवडा (Select Yoga Asana)' : 'सामूहिक पी.टी. कवायत प्रकार निवडा (Select Mass PT Exercise)'}
+                {isYoga
+                  ? 'योगासन प्रकार निवडा (Select Yoga Asana)'
+                  : isParade
+                    ? 'परेड / संचलन कवायत निवडा (Select Parade Drill)'
+                    : 'सामूहिक पी.टी. कवायत प्रकार निवडा (Select Mass PT Exercise)'}
               </h3>
             </div>
 
@@ -321,8 +331,12 @@ export function YogaPtHub({ store, gameType, onBack }: YogaPtHubProps) {
 
             {/* Information Grid */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 text-xs">
-              {/* Description */}
-              <div className="md:col-span-12 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-1.5">
+              {/* Animated Drill Sketch & Description */}
+              <div className="md:col-span-5">
+                <PtParadeSketch drillName={selectedSkill} category={gameType} />
+              </div>
+
+              <div className="md:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2 flex flex-col justify-center">
                 <span className="text-[9.5px] font-black uppercase text-primary tracking-widest flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-amber-500" /> स्वरूप व प्रास्ताविक (Overview)
                 </span>

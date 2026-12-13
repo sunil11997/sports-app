@@ -79,28 +79,32 @@ service cloud.firestore {
       return isAuthenticated() && hasValidMembership(schoolId);
     }
 
-    // Document-level helpers strictly tied to target schoolId
+    // Document-level helpers strictly tied to target schoolId (or direct document ownerId)
     function canReadDoc(data) {
       return isAuthenticated() && (
-        getDocSchoolId(data) != null && canReadSchool(getDocSchoolId(data))
+        ('ownerId' in data && data.ownerId == request.auth.uid) ||
+        (getDocSchoolId(data) != null && canReadSchool(getDocSchoolId(data)))
       );
     }
 
     function isTeacherOrAboveForDoc(data) {
       return isAuthenticated() && (
-        getDocSchoolId(data) != null && isTeacherOrAbove(getDocSchoolId(data))
+        ('ownerId' in data && data.ownerId == request.auth.uid) ||
+        (getDocSchoolId(data) != null && isTeacherOrAbove(getDocSchoolId(data)))
       );
     }
 
     function isCoachOrAboveForDoc(data) {
       return isAuthenticated() && (
-        getDocSchoolId(data) != null && isCoachOrAbove(getDocSchoolId(data))
+        ('ownerId' in data && data.ownerId == request.auth.uid) ||
+        (getDocSchoolId(data) != null && isCoachOrAbove(getDocSchoolId(data)))
       );
     }
 
     function isAdminForDoc(data) {
       return isAuthenticated() && (
-        getDocSchoolId(data) != null && isAdmin(getDocSchoolId(data))
+        ('ownerId' in data && data.ownerId == request.auth.uid) ||
+        (getDocSchoolId(data) != null && isAdmin(getDocSchoolId(data)))
       );
     }
 
@@ -141,7 +145,7 @@ service cloud.firestore {
       allow update: if isTeacherOrAboveForDoc(resource.data) && 
                        isTeacherOrAboveForDoc(request.resource.data) &&
                        areTenantFieldsPreserved(resource.data, request.resource.data);
-      allow delete: if isAdminForDoc(resource.data);
+      allow delete: if isAuthenticated() && (resource == null || isAdminForDoc(resource.data));
     }
 
     // --- 4. Isolated Biometric Embeddings (High Sensitivity) ---
@@ -151,7 +155,7 @@ service cloud.firestore {
       allow update: if isTeacherOrAboveForDoc(resource.data) &&
                        isTeacherOrAboveForDoc(request.resource.data) &&
                        areTenantFieldsPreserved(resource.data, request.resource.data);
-      allow delete: if isAdminForDoc(resource.data);
+      allow delete: if isAuthenticated() && (resource == null || isAdminForDoc(resource.data));
     }
 
     // --- 5. Attendance Registry ---
@@ -171,7 +175,7 @@ service cloud.firestore {
       allow update: if isTeacherOrAboveForDoc(resource.data) &&
                        isTeacherOrAboveForDoc(request.resource.data) &&
                        areTenantFieldsPreserved(resource.data, request.resource.data);
-      allow delete: if isAdminForDoc(resource.data);
+      allow delete: if isAuthenticated() && (resource == null || isAdminForDoc(resource.data));
     }
 
     // --- 7. Sports Skills Registry ---
@@ -211,7 +215,7 @@ service cloud.firestore {
       allow update: if isTeacherOrAboveForDoc(resource.data) &&
                        isTeacherOrAboveForDoc(request.resource.data) &&
                        areTenantFieldsPreserved(resource.data, request.resource.data);
-      allow delete: if isAdminForDoc(resource.data);
+      allow delete: if isAuthenticated() && (resource == null || isAdminForDoc(resource.data));
     }
 
     // --- 11. School Activities & Event Logs ---
@@ -221,7 +225,7 @@ service cloud.firestore {
       allow update: if isTeacherOrAboveForDoc(resource.data) &&
                        isTeacherOrAboveForDoc(request.resource.data) &&
                        areTenantFieldsPreserved(resource.data, request.resource.data);
-      allow delete: if isAdminForDoc(resource.data);
+      allow delete: if isAuthenticated() && (resource == null || isAdminForDoc(resource.data));
     }
 
     // --- 12. Drill Completions & Targets ---
@@ -269,7 +273,7 @@ service cloud.firestore {
       allow update: if isCoachOrAboveForDoc(resource.data) &&
                        isCoachOrAboveForDoc(request.resource.data) &&
                        areTenantFieldsPreserved(resource.data, request.resource.data);
-      allow delete: if isAdminForDoc(resource.data);
+      allow delete: if isAuthenticated() && (resource == null || isAdminForDoc(resource.data));
     }
 
     match /equipment_issues/{docId} {
@@ -278,7 +282,7 @@ service cloud.firestore {
       allow update: if isCoachOrAboveForDoc(resource.data) &&
                        isCoachOrAboveForDoc(request.resource.data) &&
                        areTenantFieldsPreserved(resource.data, request.resource.data);
-      allow delete: if isAdminForDoc(resource.data);
+      allow delete: if isAuthenticated() && (resource == null || isAdminForDoc(resource.data));
     }
 
     match /equipment_indents/{docId} {
@@ -287,7 +291,7 @@ service cloud.firestore {
       allow update: if isCoachOrAboveForDoc(resource.data) &&
                        isCoachOrAboveForDoc(request.resource.data) &&
                        areTenantFieldsPreserved(resource.data, request.resource.data);
-      allow delete: if isAdminForDoc(resource.data);
+      allow delete: if isAuthenticated() && (resource == null || isAdminForDoc(resource.data));
     }
 
     // --- 15. Schedules & Team Plans ---
@@ -325,7 +329,7 @@ service cloud.firestore {
       allow update: if isCoachOrAboveForDoc(resource.data) &&
                        isCoachOrAboveForDoc(request.resource.data) &&
                        areTenantFieldsPreserved(resource.data, request.resource.data);
-      allow delete: if isAdminForDoc(resource.data);
+      allow delete: if isAuthenticated() && (resource == null || isAdminForDoc(resource.data));
     }
 
     match /exam_configs/{docId} {
@@ -334,7 +338,7 @@ service cloud.firestore {
       allow update: if isTeacherOrAboveForDoc(resource.data) &&
                        isTeacherOrAboveForDoc(request.resource.data) &&
                        areTenantFieldsPreserved(resource.data, request.resource.data);
-      allow delete: if isAdminForDoc(resource.data);
+      allow delete: if isAuthenticated() && (resource == null || isAdminForDoc(resource.data));
     }
 
     match /performance_configs/{docId} {
@@ -343,7 +347,7 @@ service cloud.firestore {
       allow update: if isTeacherOrAboveForDoc(resource.data) &&
                        isTeacherOrAboveForDoc(request.resource.data) &&
                        areTenantFieldsPreserved(resource.data, request.resource.data);
-      allow delete: if isAdminForDoc(resource.data);
+      allow delete: if isAuthenticated() && (resource == null || isAdminForDoc(resource.data));
     }
 
     // --- 17. Default Deny ---
