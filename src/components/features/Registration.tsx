@@ -60,6 +60,7 @@ import { PlayerIdentityModal } from '@/components/features/PlayerIdentityModal';
 import { MarathiStudentDirectoryModal } from '@/components/features/MarathiStudentDirectoryModal';
 import { StudentPdfAutoSuggest } from '@/components/features/StudentPdfAutoSuggest';
 import { correctMarathiFullName, cleanLegacyMarathiText, decomposeMarathiFullName } from '@/lib/marathiNameHelper';
+import { findDuplicateStudentIds } from '@/lib/student-audit-utils';
 import type { SchoolStudent } from '@/data/waghambaStudents';
 import type { Player } from '@/lib/types';
 
@@ -449,23 +450,28 @@ export function Registration({ store, section }: { store: any, section: 'sports'
       const finalName = rawName || rawMarathi;
       const finalNameMarathi = rawMarathi || (rawName ? transliterateEnglishToMarathi(rawName) : finalName);
 
-      // Duplicate GR Number check
-      if (values.generalRegisterNumber?.trim()) {
-        const existingGr = (store?.data?.players || []).find(
-          (p: Player) =>
-            p.id !== values.id &&
-            p.generalRegisterNumber?.trim() &&
-            p.generalRegisterNumber.trim().toLowerCase() === values.generalRegisterNumber.trim().toLowerCase()
-        );
-        if (existingGr) {
-          toast({
-            title: "डुप्लिकेट जी.आर. नंबर (Duplicate GR Number)",
-            description: `हा GR नंबर (${values.generalRegisterNumber}) आधीच विद्यार्थी "${existingGr.nameMarathi || existingGr.name}" साठी नोंदवला आहे.`,
-            variant: "destructive",
-          });
-          setIsSubmitting(false);
-          return;
-        }
+      // Duplicate IDs / Student Name check
+      const duplicates = findDuplicateStudentIds(
+        store?.data?.players || [],
+        {
+          std: values.std,
+          name: finalName,
+          nameMarathi: finalNameMarathi,
+          generalRegisterNumber: values.generalRegisterNumber,
+          saralId: values.saralId,
+          aadharNumber: values.aadharNumber,
+        },
+        values.id
+      );
+      if (duplicates.length > 0) {
+        const first = duplicates[0];
+        toast({
+          title: `Duplicate ${first.field} Detected`,
+          description: `"${first.value}" is already registered as ${first.existingName} (Std ${first.existingStd}).`,
+          variant: "destructive",
+        });
+        setIsSubmitting(false);
+        return;
       }
 
       const ageValidation = getAgeValidation(values.dob);

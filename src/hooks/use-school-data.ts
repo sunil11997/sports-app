@@ -28,6 +28,7 @@ import {
 import { guessMarathiName } from "@/lib/utils";
 import { WAGHAMBA_STUDENTS_DATA } from "@/data/waghambaStudents";
 import { correctMarathiFullName, cleanLegacyMarathiText } from "@/lib/marathiNameHelper";
+import { deduplicatePlayers } from "@/lib/student-audit-utils";
 import {
   getCurrentAcademicYear,
   getAvailableAcademicYears,
@@ -481,7 +482,7 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
     const extraLocalPlayers = Object.values(localPlayersOverrides).filter(
       (p: any) => p && p.id && !existingIds.has(p.id)
     );
-    const finalPlayers = [...dbPlayers, ...extraLocalPlayers];
+    const { uniquePlayers: finalPlayers } = deduplicatePlayers([...dbPlayers, ...extraLocalPlayers]);
 
     return {
       players: finalPlayers,

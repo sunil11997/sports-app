@@ -86,9 +86,113 @@ export interface DuplicateWarning {
 }
 
 const normalizeIdVal = (v?: string) => (v || '').replace(/\s+/g, '').trim().toLowerCase();
+const normalizeNameVal = (v?: string) => (v || '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+function hasConflictingUniqueIds(a: Partial<Player>, b: Partial<Player>): boolean {
+  const uniqueKeys: Array<keyof Player> = ['apaarId', 'generalRegisterNumber', 'aadharNumber'];
+  for (const key of uniqueKeys) {
+    const va = normalizeIdVal(a[key] as string | undefined);
+    const vb = normalizeIdVal(b[key] as string | undefined);
+    if (va && vb && va !== 'none' && va !== '---' && vb !== 'none' && vb !== '---' && va !== vb) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function scorePlayerCompleteness(p: Partial<Player>): number {
+  let score = 0;
+  if ((p.photoUrl || '').trim()) score += 4;
+  if ((p.apaarId || '').trim()) score += 3;
+  if ((p.generalRegisterNumber || '').trim()) score += 3;
+  if ((p.saralId || '').trim()) score += 2;
+  if ((p.dob || '').trim()) score += 2;
+  if ((p.weight || '').toString().trim()) score += 1;
+  if ((p.height || '').toString().trim()) score += 1;
+  if ((p.nameMarathi || '').trim()) score += 1;
+  if ((p.name || '').trim()) score += 1;
+  return score;
+}
+
+function mergeMissingFields<T extends Partial<Player>>(primary: T, secondary: T): T {
+  const merged: Record<string, any> = { ...primary };
+  for (const [key, val] of Object.entries(secondary)) {
+    const existing = merged[key];
+    const isEmpty =
+      existing === undefined ||
+      existing === null ||
+      (typeof existing === 'string' && !existing.trim()) ||
+      (Array.isArray(existing) && existing.length === 0);
+    const hasVal =
+      val !== undefined &&
+      val !== null &&
+      !(typeof val === 'string' && !val.trim()) &&
+      !(Array.isArray(val) && val.length === 0);
+    if (isEmpty && hasVal) {
+      merged[key] = val;
+    }
+  }
+  return merged as T;
+}
 
 /**
- * Checks for duplicate G.R. No., Saral ID, APAAR ID, or Aadhaar against existing active students.
+ * Deduplicates active student records that share the same standard and student name
+ * (English or Marathi) without conflicting unique IDs, keeping the most complete record.
+ */
+export function deduplicatePlayers<T extends Partial<Player>>(players: T[]): {
+  uniquePlayers: T[];
+  duplicateIds: string[];
+} {
+  const uniquePlayers: T[] = [];
+  const duplicateIds: string[] = [];
+
+  for (const candidate of players) {
+    if (isPlayerArchived(candidate)) {
+      uniquePlayers.push(candidate);
+      continue;
+    }
+
+    const candStd = normalizeIdVal(candidate.std);
+    const candEn = normalizeNameVal(candidate.name);
+    const candMr = normalizeNameVal(candidate.nameMarathi);
+
+    const existingIdx = uniquePlayers.findIndex((existing) => {
+      if (isPlayerArchived(existing)) return false;
+      if (normalizeIdVal(existing.std) !== candStd) return false;
+      if (hasConflictingUniqueIds(existing, candidate)) return false;
+
+      const exEn = normalizeNameVal(existing.name);
+      const exMr = normalizeNameVal(existing.nameMarathi);
+
+      const enMatch = Boolean(candEn && exEn && candEn === exEn);
+      const mrMatch = Boolean(candMr && exMr && candMr === exMr);
+      return enMatch || mrMatch;
+    });
+
+    if (existingIdx === -1) {
+      uniquePlayers.push(candidate);
+      continue;
+    }
+
+    const existing = uniquePlayers[existingIdx];
+    const existingScore = scorePlayerCompleteness(existing);
+    const candidateScore = scorePlayerCompleteness(candidate);
+
+    if (candidateScore > existingScore) {
+      uniquePlayers[existingIdx] = mergeMissingFields(candidate, existing);
+      if (existing.id) duplicateIds.push(existing.id);
+    } else {
+      uniquePlayers[existingIdx] = mergeMissingFields(existing, candidate);
+      if (candidate.id) duplicateIds.push(candidate.id);
+    }
+  }
+
+  return { uniquePlayers, duplicateIds };
+}
+
+/**
+ * Checks for duplicate G.R. No., Saral ID, APAAR ID, Aadhaar, or Student Name (within same Std)
+ * against existing active students.
  */
 export function findDuplicateStudentIds(
   players: Partial<Player>[],
@@ -119,6 +223,31 @@ export function findDuplicateStudentIds(
         value: String(candidate[key]).trim(),
         existingName: match.nameMarathi || match.name || 'Unknown',
         existingStd: match.std || '?',
+      });
+    }
+  }
+
+  const candStd = normalizeIdVal(candidate.std);
+  const candEn = normalizeNameVal(candidate.name);
+  const candMr = normalizeNameVal(candidate.nameMarathi);
+
+  if (candStd && (candEn || candMr)) {
+    const nameMatch = players.find((p) => {
+      if (excludeId && p.id === excludeId) return false;
+      if (isPlayerArchived(p)) return false;
+      if (normalizeIdVal(p.std) !== candStd) return false;
+      if (hasConflictingUniqueIds(p, candidate)) return false;
+      const pEn = normalizeNameVal(p.name);
+      const pMr = normalizeNameVal(p.nameMarathi);
+      return (candEn && pEn && candEn === pEn) || (candMr && pMr && candMr === pMr);
+    });
+
+    if (nameMatch) {
+      warnings.push({
+        field: 'Student Name',
+        value: (candidate.nameMarathi || candidate.name || '').trim(),
+        existingName: nameMatch.nameMarathi || nameMatch.name || 'Unknown',
+        existingStd: nameMatch.std || '?',
       });
     }
   }
