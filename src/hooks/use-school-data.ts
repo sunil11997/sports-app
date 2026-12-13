@@ -475,7 +475,7 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
     if (!user || !db || !isActive || playersLoading || allPlayers === null || excelSeedDoneRef.current) return;
     if (WAGHAMBA_STUDENTS_DATA.length === 0) return;
 
-    const seedKey = `wgb_excel_students_seeded_v1_${targetSchoolId || user.uid}`;
+    const seedKey = `wgb_excel_students_seeded_v2_${targetSchoolId || user.uid}`;
     if (typeof window !== 'undefined' && localStorage.getItem(seedKey) === 'done') {
       excelSeedDoneRef.current = true;
       return;
@@ -513,8 +513,8 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
             ? existing.bloodGroup
             : st.bloodGroup || 'None',
         apaarId: st.apaarId || existing?.apaarId || '',
-        saralId: st.saralId || existing?.saralId || st.apaarId || st.rollNo,
-        generalRegisterNumber: existing?.generalRegisterNumber || st.apaarId || '',
+        saralId: (existing?.saralId && existing.saralId !== st.apaarId && existing.saralId !== st.rollNo) ? existing.saralId : '',
+        generalRegisterNumber: (existing?.generalRegisterNumber && existing.generalRegisterNumber !== st.apaarId) ? existing.generalRegisterNumber : '',
         village: st.village || existing?.village || '',
         taluka: st.taluka || existing?.taluka || 'बागलाण',
         district: st.district || existing?.district || 'नाशिक',
@@ -1249,7 +1249,7 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
           age: existing?.age || st.age,
           gender: existing?.gender || st.gender,
           apaarId: st.apaarId || existing?.apaarId || '',
-          saralId: st.saralId || existing?.saralId || st.apaarId || st.rollNo,
+          saralId: (existing?.saralId && existing.saralId !== st.apaarId && existing.saralId !== st.rollNo) ? existing.saralId : '',
           village: st.village || existing?.village || '',
           taluka: st.taluka || existing?.taluka || 'बागलाण',
           district: st.district || existing?.district || 'नाशिक',

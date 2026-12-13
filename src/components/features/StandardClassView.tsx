@@ -389,11 +389,11 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
       nameMarathi: correctMarathiFullName(st.nameMarathi),
       motherName: st.motherName || '',
       fatherName: st.fatherName || '',
-      saralId: st.saralId || st.apaarId || '',
+      saralId: st.saralId || '',
       gender: st.gender,
       dob: st.dob,
       serialNumber: st.rollNo,
-      generalRegisterNumber: st.apaarId || prev.generalRegisterNumber
+      generalRegisterNumber: prev.generalRegisterNumber
     }));
 
     toast({
@@ -410,11 +410,11 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
       nameMarathi: correctMarathiFullName(st.nameMarathi),
       motherName: st.motherName || prev.motherName || '',
       fatherName: st.fatherName || prev.fatherName || '',
-      saralId: st.saralId || st.apaarId || prev.saralId || '',
+      saralId: st.saralId || prev.saralId || '',
       gender: st.gender,
       dob: st.dob,
       serialNumber: st.rollNo,
-      generalRegisterNumber: st.apaarId || prev.generalRegisterNumber,
+      generalRegisterNumber: prev.generalRegisterNumber,
       address: st.address || prev.address,
       mobileNumber: st.mobileNumber || prev.mobileNumber,
       std: st.std || prev.std
@@ -569,6 +569,10 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
   };
 
   const handlePrint = () => {
+    const printStudents = [...students].sort((a: any, b: any) => {
+      if (a.gender !== b.gender) return a.gender === 'Male' ? -1 : 1;
+      return (parseInt(a.serialNumber, 10) || 0) - (parseInt(b.serialNumber, 10) || 0);
+    });
     const isM = isMarathiView;
     const schoolProfile = store?.data?.schoolProfile || store?.schoolProfile;
     const schoolName = getOfficialSchoolName(schoolProfile, isM);
@@ -633,7 +637,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
               </tr>
             </thead>
             <tbody>
-              ${students.map((p: any, i: number) => {
+              ${printStudents.map((p: any, i: number) => {
                 const bmiVal = calculateBMI(p.height, p.weight, p.bmi);
                 const bmiNum = parseFloat(bmiVal) || 0;
                 const status = getBmiStatus(bmiNum);

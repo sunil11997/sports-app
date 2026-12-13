@@ -509,8 +509,10 @@ export function PrintCenter({ store }: { store: any }) {
         const sA = parseInt(String(a.std || '0').replace(/\D/g, ''), 10) || 0;
         const sB = parseInt(String(b.std || '0').replace(/\D/g, ''), 10) || 0;
         if (sA !== sB) return sA - sB;
+        if (a.gender !== b.gender) return a.gender === 'Male' ? -1 : 1;
         return (parseInt(a.serialNumber || '0', 10) || 0) - (parseInt(b.serialNumber || '0', 10) || 0);
       }
+      if (a.gender !== b.gender) return a.gender === 'Male' ? -1 : 1;
       return (a.name || '').localeCompare(b.name || '');
     });
 
