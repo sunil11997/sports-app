@@ -147,28 +147,26 @@ export function Settings({
     }
   };
 
-  const [isImportingSchool, setIsImportingSchool] = useState(false);
-  const [isRosterModalOpen, setIsRosterModalOpen] = useState(false);
+  const [isRemovingDuplicates, setIsRemovingDuplicates] = useState(false);
 
-  const handleImportSchoolDatabase = async () => {
+  const handleRemoveDuplicates = async () => {
     try {
-      setIsImportingSchool(true);
-      const res = await schoolData.importSchoolStudentsDatabase();
+      setIsRemovingDuplicates(true);
+      const removed = await schoolData.removeDuplicatePlayers();
       toast({
-        title: language === 'Marathi' ? "शाळा विद्यार्थी डेटा सिंक झाला! ✅" : "School Roster Synced! ✅",
-        description: language === 'Marathi' 
-          ? `अ‍ॅपमधील ${res.updated} विद्यमान विद्यार्थ्यांची मराठी नावे व माहिती अपडेट केली. (क्रम सुरक्षित ठेवण्यासाठी नवीन विद्यार्थी आपोआप जोडले नाहीत.)`
-          : `Updated ${res.updated} existing students with Marathi names/details. New PDF students were not auto-added so your sequence stays intact.`,
-        className: "bg-emerald-600 text-white font-black"
+        title: removed > 0
+          ? (language === 'Marathi' ? `${removed} डुप्लिकेट नोंदी काढल्या! ✅` : `Removed ${removed} Duplicate Entries! ✅`)
+          : (language === 'Marathi' ? "कोणत्याही डुप्लिकेट नोंदी आढळल्या नाहीत." : "No duplicate entries found."),
+        className: "bg-emerald-600 text-white font-black",
       });
-    } catch (e) {
+    } catch {
       toast({
-        title: "Sync Error",
-        description: "Could not import school students database.",
-        variant: "destructive"
+        title: "Cleanup Error",
+        description: "Could not remove duplicate entries.",
+        variant: "destructive",
       });
     } finally {
-      setIsImportingSchool(false);
+      setIsRemovingDuplicates(false);
     }
   };
 
@@ -462,19 +460,12 @@ export function Settings({
           </label>
           <div className="rounded-[2rem] overflow-hidden bg-white border shadow-sm">
             <SettingsItem 
-              icon={BookOpen} 
+              icon={ShieldAlert} 
               color="bg-emerald-600" 
-              label={language === 'Marathi' ? "वाघंबा शाळा विद्यार्थी डेटा सिंक करा (४११ विद्यार्थी)" : "Sync Waghamba School Roster (411 Students)"} 
-              sublabel={language === 'Marathi' ? "इयत्ता १ ली ते १० वी चे सर्व ४११ विद्यार्थी ॲपमध्ये लोड करा" : "1-Click import official Classes 1-10 student database"} 
-              onClick={handleImportSchoolDatabase}
-              disabled={isImportingSchool}
-            />
-            <SettingsItem 
-              icon={Wand2} 
-              color="bg-purple-600" 
-              label={language === 'Marathi' ? "विद्यार्थी नोंदवही व मराठी नाव शुद्धलेखन" : "Student Directory & Marathi Name Corrector"} 
-              sublabel={language === 'Marathi' ? "४११ विद्यार्थ्यांची यादी पहा व नाव शुद्धलेखन तपासा" : "Search 411 students, view details & fix Marathi spelling"} 
-              onClick={() => setIsRosterModalOpen(true)}
+              label={language === 'Marathi' ? "डुप्लिकेट विद्यार्थी व नोंदी काढा" : "Remove Duplicate Names & Entries"} 
+              sublabel={language === 'Marathi' ? "ॲपमधील सर्व डुप्लिकेट विद्यार्थी कायमचे स्वच्छ करा" : "Scan & delete duplicate student records from database"} 
+              onClick={handleRemoveDuplicates}
+              disabled={isRemovingDuplicates}
             />
             <SettingsItem 
               icon={Sparkles} 
@@ -721,12 +712,6 @@ export function Settings({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      {/* WAGHAMBA STUDENT DIRECTORY & MARATHI NAME CORRECTOR */}
-      <MarathiStudentDirectoryModal
-        open={isRosterModalOpen}
-        onClose={() => setIsRosterModalOpen(false)}
-        mode="corrector"
-      />
     </div>
   );
 }

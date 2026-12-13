@@ -132,22 +132,6 @@ export function ClassesSection({ store, language = 'English' }: { store: any; la
         {/* Unified Action Bar */}
         <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 pt-1">
           <Button
-            onClick={() => setIsRosterModalOpen(true)}
-            className="h-10 sm:h-11 px-4 sm:px-5 bg-purple-600 hover:bg-purple-700 text-white rounded-2xl font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-md active-scale flex items-center gap-2"
-          >
-            <BookOpen className="w-4 h-4" /> अधिकृत यादी व मराठी शुद्धलेखन
-          </Button>
-
-          <Button
-            onClick={handleSyncAllStudents}
-            disabled={isSyncing}
-            className="h-10 sm:h-11 px-4 sm:px-5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-md active-scale flex items-center gap-2"
-          >
-            {isSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            विद्यमान विद्यार्थी सिंक करा
-          </Button>
-
-          <Button
             onClick={() => setIsExcelModalOpen(true)}
             variant="outline"
             className="h-10 sm:h-11 px-4 sm:px-5 bg-white border-2 border-emerald-600/30 text-emerald-800 hover:bg-emerald-50 rounded-2xl font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-sm active-scale flex items-center gap-2"

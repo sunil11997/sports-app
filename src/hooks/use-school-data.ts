@@ -1232,6 +1232,48 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
       return updatedCount;
     },
 
+    removeDuplicatePlayers: async (): Promise<number> => {
+      const rawPlayers = allPlayers || [];
+      const dbPlayers = rawPlayers.map((p) => {
+        const override = localPlayersOverrides[p.id];
+        return override ? { ...p, ...override } : p;
+      });
+      const existingIds = new Set(rawPlayers.map((p) => p.id));
+      const extraLocalPlayers = Object.values(localPlayersOverrides).filter(
+        (p: any) => p && p.id && !existingIds.has(p.id)
+      );
+
+      const { uniquePlayers, duplicateIds } = deduplicatePlayers([...dbPlayers, ...extraLocalPlayers]);
+      if (duplicateIds.length === 0) return 0;
+
+      const dupSet = new Set(duplicateIds);
+      setLocalPlayersOverrides((prev) => {
+        const next = { ...prev };
+        for (const id of dupSet) {
+          delete next[id];
+        }
+        safePersistLocalOverrides(next);
+        return next;
+      });
+
+      if (db && user) {
+        for (const kept of uniquePlayers) {
+          if (kept?.id) {
+            setDocumentNonBlocking(
+              doc(db, 'players', kept.id),
+              { ...kept, ownerId: user.uid, schoolId: targetSchoolId || user.uid, updatedAt: new Date().toISOString() },
+              { merge: true }
+            );
+          }
+        }
+        for (const dupId of duplicateIds) {
+          deleteDocumentNonBlocking(doc(db, 'players', dupId));
+        }
+      }
+
+      return duplicateIds.length;
+    },
+
     syncOfflineAttendance,
   };
 }

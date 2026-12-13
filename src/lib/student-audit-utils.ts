@@ -1,4 +1,5 @@
 import type { Player } from '@/lib/types';
+import { formatFullNameWithoutMother } from '@/lib/marathiNameHelper';
 
 export type StudentAuditFilter =
   | 'all'
@@ -153,16 +154,28 @@ export function deduplicatePlayers<T extends Partial<Player>>(players: T[]): {
     }
 
     const candStd = normalizeIdVal(candidate.std);
-    const candEn = normalizeNameVal(candidate.name);
-    const candMr = normalizeNameVal(candidate.nameMarathi);
+    const candEn = normalizeNameVal(formatFullNameWithoutMother(candidate.name, candidate.motherName));
+    const candMr = normalizeNameVal(formatFullNameWithoutMother(candidate.nameMarathi, candidate.motherName));
+    const candApaar = normalizeIdVal(candidate.apaarId);
+    const candGr = normalizeIdVal(candidate.generalRegisterNumber);
+    const candAadhar = normalizeIdVal(candidate.aadharNumber);
 
     const existingIdx = uniquePlayers.findIndex((existing) => {
       if (isPlayerArchived(existing)) return false;
+
+      // Match by unique government/school IDs if present
+      const exApaar = normalizeIdVal(existing.apaarId);
+      if (candApaar && exApaar && candApaar !== 'none' && candApaar !== '---' && candApaar === exApaar) return true;
+      const exGr = normalizeIdVal(existing.generalRegisterNumber);
+      if (candGr && exGr && candGr !== 'none' && candGr !== '---' && candGr === exGr) return true;
+      const exAadhar = normalizeIdVal(existing.aadharNumber);
+      if (candAadhar && exAadhar && candAadhar !== 'none' && candAadhar !== '---' && candAadhar === exAadhar) return true;
+
       if (normalizeIdVal(existing.std) !== candStd) return false;
       if (hasConflictingUniqueIds(existing, candidate)) return false;
 
-      const exEn = normalizeNameVal(existing.name);
-      const exMr = normalizeNameVal(existing.nameMarathi);
+      const exEn = normalizeNameVal(formatFullNameWithoutMother(existing.name, existing.motherName));
+      const exMr = normalizeNameVal(formatFullNameWithoutMother(existing.nameMarathi, existing.motherName));
 
       const enMatch = Boolean(candEn && exEn && candEn === exEn);
       const mrMatch = Boolean(candMr && exMr && candMr === exMr);
