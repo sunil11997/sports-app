@@ -233,10 +233,8 @@ export function StudentSportsReportCard({ store, preselectedSport }: { store: an
                       <td><b>${sanitizeGrNumber(player.generalRegisterNumber, player.serialNumber || '-')}</b></td>
                     </tr>
                     <tr>
-                      <th>आईचे नाव:</th>
-                      <td>${player.motherName || '-'}</td>
                       <th>वडिलांचे नाव:</th>
-                      <td>${player.fatherName || '-'}</td>
+                      <td colspan="3">${player.fatherName || '-'}</td>
                     </tr>
                     <tr>
                       <th>इयत्ता व तुकडी:</th>
@@ -584,9 +582,6 @@ export function StudentSportsReportCard({ store, preselectedSport }: { store: an
                   <Badge variant="outline" className="text-xs font-black border-amber-400 text-amber-800">
                     जर्सी #{currentPlayer.jerseyNumber || '-'}
                   </Badge>
-                  <span className="text-[10px] font-bold text-slate-400">
-                    आई: {currentPlayer.motherName || '-'}
-                  </span>
                 </div>
               </div>
 

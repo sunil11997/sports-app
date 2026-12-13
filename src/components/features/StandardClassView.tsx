@@ -64,7 +64,7 @@ import {
   findDuplicateStudentIds,
   isPlayerArchived,
 } from '@/lib/student-audit-utils';
-import { correctMarathiFullName } from '@/lib/marathiNameHelper';
+import { correctMarathiFullName, formatFullNameWithoutMother } from '@/lib/marathiNameHelper';
 import type { SchoolStudent } from '@/data/waghambaStudents';
 import { generateId } from '@/lib/id-generator';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -137,7 +137,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
     bloodGroup: 'None'
   });
 
-  const [batchWeightMap, setBatchWeightMap] = useState<Record<string, { serialNumber: string; generalRegisterNumber: string; weight: string; height: string; dob: string }>>({});
+  const [batchWeightMap, setBatchWeightMap] = useState<Record<string, { name: string; nameMarathi: string; serialNumber: string; generalRegisterNumber: string; weight: string; height: string; dob: string }>>({});
 
   const editingAgeValidation = useMemo(() => getAgeValidation(editingPlayer?.dob), [editingPlayer?.dob]);
   const newStudentAgeValidation = useMemo(() => getAgeValidation(newStudentData.dob), [newStudentData.dob]);
@@ -431,7 +431,9 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
     let count = 0;
     Object.entries(batchWeightMap).forEach(([playerId, data]) => {
       const player = students.find((p: any) => p.id === playerId);
-      if (player && (data.weight !== undefined || data.height !== undefined || data.serialNumber !== undefined || data.generalRegisterNumber !== undefined || data.dob !== undefined)) {
+      if (player && (data.name !== undefined || data.nameMarathi !== undefined || data.weight !== undefined || data.height !== undefined || data.serialNumber !== undefined || data.generalRegisterNumber !== undefined || data.dob !== undefined)) {
+        const nameStr = data.name !== undefined ? data.name.trim() : (player.name || '');
+        const nameMarathiStr = data.nameMarathi !== undefined ? data.nameMarathi.trim() : (player.nameMarathi || '');
         const hStr = data.height !== undefined ? data.height : (player.height || '');
         const wStr = data.weight !== undefined ? data.weight : (player.weight || '');
         const rollStr = data.serialNumber !== undefined ? data.serialNumber : (player.serialNumber || '');
@@ -452,6 +454,8 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
 
         store.updatePlayer({
           ...player,
+          name: nameStr || nameMarathiStr || player.name,
+          nameMarathi: nameMarathiStr || nameStr || player.nameMarathi,
           serialNumber: rollStr,
           generalRegisterNumber: grStr,
           weight: wStr,
@@ -468,8 +472,8 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
     toast({
       title: isMarathiView ? "माहिती अद्ययावत केली!" : "Batch Update Saved!",
       description: isMarathiView 
-        ? `${count} विद्यार्थ्यांचे G.R. No., हजेरी क्र., जन्मतारीख, वजन व उंची अद्ययावत केले.`
-        : `Updated G.R. No, Roll No, DOB, weight & height records for ${count} students.`,
+        ? `${count} विद्यार्थ्यांचे नाव, G.R. No., हजेरी क्र., जन्मतारीख, वजन व उंची अद्ययावत केले.`
+        : `Updated Names, G.R. No, Roll No, DOB, weight & height records for ${count} students.`,
       className: "bg-emerald-600 text-white font-bold"
     });
     setIsBatchWeightOpen(false);
@@ -640,18 +644,24 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
              <UserPlus className="w-4 h-4" /> {isMarathiView ? 'थेट नाव नोंदवा' : 'Direct Add Student'}
            </Button>
            <Button onClick={() => {
-             const initialMap: Record<string, { serialNumber: string; generalRegisterNumber: string; weight: string; height: string; dob: string }> = {};
-             students.forEach((s: any) => initialMap[s.id] = { 
-               serialNumber: s.serialNumber || '', 
-               generalRegisterNumber: s.generalRegisterNumber || '',
-               weight: s.weight || '', 
-               height: s.height || '',
-               dob: s.dob || ''
+             const initialMap: Record<string, { name: string; nameMarathi: string; serialNumber: string; generalRegisterNumber: string; weight: string; height: string; dob: string }> = {};
+             students.forEach((s: any) => {
+               const cleanEn = formatFullNameWithoutMother(s.name, s.motherName);
+               const cleanMr = formatFullNameWithoutMother(s.nameMarathi || transliterateEnglishToMarathi(cleanEn) || '', s.motherName);
+               initialMap[s.id] = { 
+                 name: cleanEn,
+                 nameMarathi: cleanMr,
+                 serialNumber: s.serialNumber || '', 
+                 generalRegisterNumber: s.generalRegisterNumber || '',
+                 weight: s.weight || '', 
+                 height: s.height || '',
+                 dob: s.dob || ''
+               };
              });
              setBatchWeightMap(initialMap);
              setIsBatchWeightOpen(true);
            }} className="bg-amber-600 hover:bg-amber-700 text-white rounded-xl h-11 px-4 font-black uppercase text-[11px] shadow-lg active-scale flex items-center gap-1.5">
-             <Weight className="w-4 h-4" /> {isMarathiView ? 'हजेरी क्र., जन्मतारीख व वजन भरणा' : 'Batch Edit (Roll/DOB/Weight)'}
+             <Weight className="w-4 h-4" /> {isMarathiView ? 'नाव, हजेरी क्र., जन्मतारीख व वजन भरणा' : 'Batch Edit (Names/Roll/DOB/Weight)'}
            </Button>
            <Button onClick={handlePrint} className="bg-primary hover:bg-primary/90 text-white rounded-xl h-11 px-5 font-black uppercase text-[11px] shadow-lg active-scale flex items-center gap-1.5">
              <Printer className="w-4 h-4" /> {isMarathiView ? 'प्रिंट' : 'Print Roster'}
@@ -717,7 +727,11 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                 const bmiVal = calculateBMI(student.height, student.weight, student.bmi);
                 const bmi = parseFloat(bmiVal) || 0;
                 const status = getBmiStatus(bmi);
-                const displayMarathiName = student.nameMarathi || transliterateEnglishToMarathi(student.name) || student.name;
+                const cleanEnName = formatFullNameWithoutMother(student.name, student.motherName);
+                const displayMarathiName = formatFullNameWithoutMother(
+                  student.nameMarathi || transliterateEnglishToMarathi(cleanEnName) || cleanEnName,
+                  student.motherName
+                );
                 return (
                   <TableRow key={student.id} className="hover:bg-primary/5 h-16">
                     <TableCell className="pl-8">
@@ -733,7 +747,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                         </Avatar>
                         <div>
                           <p className="font-bold text-xs uppercase text-primary flex items-center gap-1">
-                            <span>{isMarathiView ? displayMarathiName : student.name}</span>
+                            <span>{isMarathiView ? displayMarathiName : cleanEnName}</span>
                             {isBirthdayToday(student.dob) && (
                               <Badge className="bg-rose-500 text-white font-black text-[8px] px-1.5 py-0.5 rounded-full ml-1 shadow-sm animate-pulse">
                                 🎂 {isMarathiView ? 'वाढदिवस!' : 'Birthday!'}
@@ -1049,13 +1063,13 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                         <div className="space-y-2"><Label className="text-[10px] font-black uppercase text-primary ml-2">Roll No</Label><Input value={editingPlayer.serialNumber || ""} onChange={(e) => setEditingPlayer({...editingPlayer, serialNumber: e.target.value})} className="h-12 border-2 rounded-xl font-bold" /></div>
                         <div className="space-y-2">
                           <Label className="text-[10px] font-black uppercase text-primary ml-2 flex items-center justify-between">
-                            <span>Mother&apos;s Name (आईचे नाव)</span>
+                            <span>Father&apos;s Name (वडिलांचे नाव)</span>
                             <span className="text-[9px] text-muted-foreground font-semibold">ऐच्छिक</span>
                           </Label>
                           <Input 
-                            value={editingPlayer.motherName || ""} 
-                            onChange={(e) => setEditingPlayer({...editingPlayer, motherName: e.target.value})} 
-                            placeholder="आईचे नाव / Mother's Name"
+                            value={editingPlayer.fatherName || ""} 
+                            onChange={(e) => setEditingPlayer({...editingPlayer, fatherName: e.target.value})} 
+                            placeholder="वडिलांचे नाव / Father's Name"
                             className="h-12 border-2 rounded-xl font-bold" 
                           />
                         </div>
@@ -1329,13 +1343,13 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between mb-1">
-                    <Label className="text-[10px] font-black uppercase text-primary">आईचे नाव (Mother&apos;s Name)</Label>
+                    <Label className="text-[10px] font-black uppercase text-primary">वडिलांचे नाव (Father&apos;s Name)</Label>
                     <span className="text-[9px] text-muted-foreground font-semibold">ऐच्छिक (Optional)</span>
                   </div>
                   <Input 
-                    placeholder="उदा. मंदाबाई / Mother's Name" 
-                    value={newStudentData.motherName} 
-                    onChange={e => setNewStudentData({...newStudentData, motherName: e.target.value})} 
+                    placeholder="उदा. राजाराम / Father's Name" 
+                    value={newStudentData.fatherName} 
+                    onChange={e => setNewStudentData({...newStudentData, fatherName: e.target.value})} 
                     className="h-11 border-2 rounded-xl font-bold text-xs" 
                   />
                 </div>
@@ -1539,10 +1553,10 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
               </div>
               <div>
                 <DialogTitle className="text-xl font-black uppercase tracking-tight">
-                  {isMarathiView ? `इयत्ता ${std} वी - G.R. No., हजेरी क्र., जन्मतारीख, वजन व उंची जलद बदल` : `Standard ${std} - Batch G.R. No, Roll No, DOB, Weight & Height Edit`}
+                  {isMarathiView ? `इयत्ता ${std} वी - नाव, G.R. No., हजेरी क्र., जन्मतारीख, वजन व उंची जलद बदल` : `Standard ${std} - Batch Names, G.R. No, Roll No, DOB, Weight & Height Edit`}
                 </DialogTitle>
                 <p className="text-[10px] font-bold text-white/70 uppercase tracking-widest mt-0.5">
-                  {isMarathiView ? `एकाच वेळी सर्व ${students.length} विद्यार्थ्यांचे जनरल रजिस्टर नंबर (G.R.), हजेरी नंबर, जन्मतारीख, वजन व उंची नोंदवा` : `Quickly update G.R. Numbers, Roll Numbers, Date of Birth, weights and heights for all ${students.length} students`}
+                  {isMarathiView ? `एकाच वेळी सर्व ${students.length} विद्यार्थ्यांचे पूर्ण नाव, जनरल रजिस्टर नंबर (G.R.), हजेरी नंबर, जन्मतारीख, वजन व उंची नोंदवा` : `Quickly update full names, G.R. Numbers, Roll Numbers, Date of Birth, weights and heights for all ${students.length} students`}
                 </p>
               </div>
             </div>
@@ -1554,7 +1568,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                 <TableRow>
                   <TableHead className="w-[90px] font-black text-xs text-center">{isMarathiView ? 'हजेरी क्र.' : 'Roll No'}</TableHead>
                   <TableHead className="w-[120px] font-black text-xs text-center">{isMarathiView ? 'G.R. No.' : 'G.R. Number'}</TableHead>
-                  <TableHead className="font-black text-xs min-w-[160px]">{isMarathiView ? 'विद्यार्थी नाव' : 'Student Name'}</TableHead>
+                  <TableHead className="font-black text-xs min-w-[230px]">{isMarathiView ? 'विद्यार्थ्याचे पूर्ण नाव (नाव वडील आडनाव)' : 'Student Full Name'}</TableHead>
                   <TableHead className="w-[150px] text-center font-black text-xs">{isMarathiView ? 'जन्मतारीख (DOB)' : 'Date of Birth (DOB)'}</TableHead>
                   <TableHead className="w-[100px] text-center font-black text-xs">{isMarathiView ? 'वजन (kg)' : 'Weight (kg)'}</TableHead>
                   <TableHead className="w-[100px] text-center font-black text-xs">{isMarathiView ? 'उंची (cm)' : 'Height (cm)'}</TableHead>
@@ -1563,6 +1577,8 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
               <TableBody>
                 {students.map((student: any) => {
                   const currentVals = batchWeightMap[student.id] || { 
+                    name: student.name || '',
+                    nameMarathi: student.nameMarathi || transliterateEnglishToMarathi(student.name) || '',
                     serialNumber: student.serialNumber || '', 
                     generalRegisterNumber: student.generalRegisterNumber || '',
                     weight: student.weight || '', 
@@ -1595,9 +1611,29 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                           className="h-10 w-24 font-black text-xs rounded-lg border-2 border-indigo-300 focus:border-indigo-500 bg-indigo-50/40 text-center mx-auto"
                         />
                       </TableCell>
-                      <TableCell>
-                        <p className="font-bold text-xs uppercase text-primary leading-tight">{isMarathiView ? (student.nameMarathi || transliterateEnglishToMarathi(student.name) || student.name) : student.name}</p>
-                        <p className="text-[9px] text-muted-foreground font-semibold">{student.name}</p>
+                      <TableCell className="min-w-[230px]">
+                        <div className="space-y-1.5">
+                          <Input
+                            type="text"
+                            placeholder="मराठी पूर्ण नाव (नाव वडील आडनाव)"
+                            value={currentVals.nameMarathi}
+                            onChange={(e) => setBatchWeightMap({
+                              ...batchWeightMap,
+                              [student.id]: { ...currentVals, nameMarathi: e.target.value }
+                            })}
+                            className="h-9 font-bold text-xs rounded-lg border-2 border-primary/20 focus:border-primary"
+                          />
+                          <Input
+                            type="text"
+                            placeholder="English Full Name (Student Father Surname)"
+                            value={currentVals.name}
+                            onChange={(e) => setBatchWeightMap({
+                              ...batchWeightMap,
+                              [student.id]: { ...currentVals, name: e.target.value }
+                            })}
+                            className="h-8 font-semibold text-[11px] rounded-lg border border-primary/15 text-muted-foreground focus:text-foreground focus:border-primary"
+                          />
+                        </div>
                       </TableCell>
                       <TableCell className="text-center">
                         <Input 
@@ -1643,7 +1679,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
 
           <DialogFooter className="p-4 border-t bg-muted/10 shrink-0">
             <Button onClick={handleBatchWeightSave} className="w-full h-12 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-black uppercase tracking-wider text-xs shadow-lg active-scale">
-              <Save className="w-4 h-4 mr-2" /> {isMarathiView ? "सर्व G.R. No., हजेरी क्र., जन्मतारीख, वजन व उंची जतन करा" : "Save All G.R. No, Roll Numbers, DOB, Weights & Heights"}
+              <Save className="w-4 h-4 mr-2" /> {isMarathiView ? "सर्व नाव, G.R. No., हजेरी क्र., जन्मतारीख, वजन व उंची जतन करा" : "Save All Names, G.R. No, Roll Numbers, DOB, Weights & Heights"}
             </Button>
           </DialogFooter>
         </DialogContent>

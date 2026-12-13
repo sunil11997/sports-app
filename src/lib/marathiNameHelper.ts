@@ -347,6 +347,29 @@ export const ASHRAM_SCHOOL_SURNAMES = new Set([
 ]);
 
 /**
+ * Strips mother's name from a full name so only [Student Name] + [Father's Name] + [Surname] remains.
+ * Works for both English and Marathi names.
+ */
+export function formatFullNameWithoutMother(fullName?: string, motherName?: string): string {
+  const raw = (fullName || '').trim().replace(/\s+/g, ' ');
+  if (!raw) return '';
+  const tokens = raw.split(' ').filter(Boolean);
+  const cleanMother = (motherName || '').trim();
+  if (cleanMother && tokens.length >= 3) {
+    const idx = tokens.findIndex((t, i) => i > 0 && i < tokens.length - 1 && t.toLowerCase() === cleanMother.toLowerCase());
+    if (idx !== -1) {
+      tokens.splice(idx, 1);
+      return tokens.join(' ');
+    }
+  }
+  if (tokens.length === 4) {
+    // Standard 4-part convention: [Student] [Mother] [Father] [Surname] -> [Student] [Father] [Surname]
+    return [tokens[0], tokens[2], tokens[3]].join(' ');
+  }
+  return raw;
+}
+
+/**
  * Decomposes a Marathi full name into Student Name, Mother Name, Father Name, and Surname.
  * Accurately detects whether surname is at the start (Ashram school format) or at the end.
  */

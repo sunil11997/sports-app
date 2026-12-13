@@ -10,7 +10,7 @@ import { useEffect } from "react";
 export default function ServiceWorkerRegister() {
   useEffect(() => {
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
+      const registerSW = () => {
         // Register the sw.js located in the /public folder
         navigator.serviceWorker
           .register("/sw.js", { scope: '/' })
@@ -36,7 +36,13 @@ export default function ServiceWorkerRegister() {
           .catch((error) => {
             console.error("WGB: Service Worker Registration Failed:", error);
           });
-      });
+      };
+
+      if (document.readyState === "complete") {
+        registerSW();
+      } else {
+        window.addEventListener("load", registerSW, { once: true });
+      }
     }
   }, []);
 

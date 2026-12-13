@@ -382,26 +382,21 @@ export function PlayerIdentityModal({ player, schoolProfile, store, language = '
               </tr>
               <tr>
                 <td class="sr">३</td>
-                <td class="label">विद्यार्थ्याची आईचे नाव</td>
-                <td class="value">${motherName || '---'}</td>
-              </tr>
-              <tr>
-                <td class="sr">४</td>
                 <td class="label">विद्यार्थ्याच्या वडिलांचे नाव</td>
                 <td class="value">${fatherName || '---'}</td>
               </tr>
               <tr>
-                <td class="sr">५</td>
+                <td class="sr">४</td>
                 <td class="label">खेळाडूची जन्म तारीख (अंकी व अक्षरी)</td>
                 <td class="value"><strong>${dobWords}</strong></td>
               </tr>
               <tr>
-                <td class="sr">६</td>
+                <td class="sr">५</td>
                 <td class="label">आधार क्रमांक / पेन क्रमांक (PEN No.)</td>
                 <td class="value"><strong>${player.aadharNumber || '---'}</strong>${panNumber ? ` &bull; <strong>PEN: ${panNumber}</strong>` : ''}</td>
               </tr>
               <tr>
-                <td class="sr">७</td>
+                <td class="sr">६</td>
                 <td class="label">विद्यार्थ्याचा सरल क्रमांक (Saral ID)</td>
                 <td class="value">${saralId || '---'}</td>
               </tr>
@@ -568,10 +563,6 @@ export function PlayerIdentityModal({ player, schoolProfile, store, language = '
           {/* EDITABLE FIELDS PANEL */}
           {isEditing && (
             <div className="p-5 rounded-2xl bg-amber-50/60 border-2 border-amber-200/80 grid grid-cols-1 md:grid-cols-2 gap-4 animate-in slide-in-from-top duration-300">
-              <div className="space-y-1">
-                <label className="text-[10px] font-black uppercase text-amber-900">आईचे नाव (Mother&apos;s Name)</label>
-                <Input value={motherName} onChange={(e) => setMotherName(e.target.value)} className="h-10 rounded-xl bg-white border-amber-200 text-xs font-bold" />
-              </div>
               <div className="space-y-1">
                 <label className="text-[10px] font-black uppercase text-amber-900">वडिलांचे नाव (Father&apos;s Name)</label>
                 <Input value={fatherName} onChange={(e) => setFatherName(e.target.value)} className="h-10 rounded-xl bg-white border-amber-200 text-xs font-bold" />

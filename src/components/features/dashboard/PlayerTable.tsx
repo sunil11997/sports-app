@@ -15,6 +15,7 @@ import {
 } from '@/lib/utils';
 import { maskAadhaar } from '@/lib/privacy-utils';
 import { isPlayerArchived } from '@/lib/student-audit-utils';
+import { formatFullNameWithoutMother } from '@/lib/marathiNameHelper';
 
 interface PlayerTableProps {
   players: Player[];
@@ -80,9 +81,10 @@ export function PlayerTable({
                       : "Age: Pending"
                     : `${isMarathiView ? "वय" : "Age"} ${age}`;
                 const category = ageVal ? ageVal.category : p.ageCategory || "None";
+                const cleanEn = formatFullNameWithoutMother(p.name, p.motherName);
                 const displayName = isMarathiView
-                  ? p.nameMarathi || transliterateEnglishToMarathi(p.name) || p.name
-                  : p.name;
+                  ? formatFullNameWithoutMother(p.nameMarathi || transliterateEnglishToMarathi(cleanEn) || cleanEn, p.motherName)
+                  : cleanEn;
 
                 return (
                   <TableRow key={p.id} className="h-16 sm:h-20 hover:bg-primary/5 transition-colors">

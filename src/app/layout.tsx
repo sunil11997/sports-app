@@ -41,6 +41,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredPwaPrompt=e;});`,
+          }}
+        />
+      </head>
       <body className="antialiased font-sans overflow-x-clip min-h-screen w-full max-w-full" suppressHydrationWarning>
         <FirebaseClientProvider>
           <PWAProvider>

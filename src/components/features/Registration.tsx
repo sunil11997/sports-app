@@ -778,25 +778,7 @@ export function Registration({ store, section }: { store: any, section: 'sports'
                                 </FormItem>
                               )} />
                            </div>
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <FormField control={form.control} name="motherName" render={({ field }) => (
-                              <FormItem>
-                                <FormLabel className="font-black text-primary uppercase text-[10px] tracking-widest flex items-center justify-between">
-                                  <span className="flex items-center gap-1"><User className="w-3 h-3" /> Mother&apos;s Name (आईचे नाव)</span>
-                                  {field.value && !/[\u0900-\u097F]/.test(field.value) && (
-                                    <button
-                                      type="button"
-                                      onClick={() => form.setValue('motherName', transliterateEnglishToMarathi(field.value))}
-                                      className="text-[9px] font-bold text-accent hover:underline cursor-pointer"
-                                    >
-                                      मराठीत: {transliterateEnglishToMarathi(field.value)}
-                                    </button>
-                                  )}
-                                </FormLabel>
-                                <FormControl><Input placeholder="आईचे नाव / Mother's name (Optional)" className="h-12 font-bold border-2 rounded-xl" {...field} /></FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )} />
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <FormField control={form.control} name="fatherName" render={({ field }) => (
                               <FormItem>
                                 <FormLabel className="font-black text-primary uppercase text-[10px] tracking-widest flex items-center justify-between">

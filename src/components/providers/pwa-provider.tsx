@@ -59,9 +59,15 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
 
       checkStandalone();
 
-      // Capture native beforeinstallprompt event
+      // Capture native beforeinstallprompt event (including early pre-hydration capture)
+      if ((window as any).__deferredPwaPrompt) {
+        setDeferredPrompt((window as any).__deferredPwaPrompt);
+        setIsInstallable(true);
+      }
+
       const handleBeforeInstallPrompt = (e: Event) => {
         e.preventDefault();
+        (window as any).__deferredPwaPrompt = e;
         setDeferredPrompt(e);
         setIsInstallable(true);
         console.log("WGB: Native PWA Install Prompt Captured!");

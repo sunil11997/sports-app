@@ -545,22 +545,7 @@ export function PlayerEditDialog({
             </div>
 
             {/* Parents & Saral ID Details */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-[10px] font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
-                    <User className="w-3 h-3" /> Mother&apos;s Name (आईचे नाव)
-                  </Label>
-                  <span className="text-[9px] text-muted-foreground font-semibold">ऐच्छिक (Optional)</span>
-                </div>
-                <Input
-                  value={editingPlayer.motherName || ''}
-                  onChange={(e) => setEditingPlayer({ ...editingPlayer, motherName: e.target.value })}
-                  placeholder="आईचे नाव / Mother's Name"
-                  className="h-11 border-2 rounded-xl font-bold text-xs"
-                />
-              </div>
-
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <Label className="text-[10px] font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
