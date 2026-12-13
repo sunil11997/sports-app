@@ -470,6 +470,76 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
     };
   }, [db, user, targetSchoolId, selectedYear, syncOfflineAttendance, isActive, activeTabScope]);
 
+  const excelSeedDoneRef = useRef(false);
+  useEffect(() => {
+    if (!user || !db || !isActive || playersLoading || allPlayers === null || excelSeedDoneRef.current) return;
+    if (WAGHAMBA_STUDENTS_DATA.length === 0) return;
+
+    const seedKey = `wgb_excel_students_seeded_v1_${targetSchoolId || user.uid}`;
+    if (typeof window !== 'undefined' && localStorage.getItem(seedKey) === 'done') {
+      excelSeedDoneRef.current = true;
+      return;
+    }
+
+    excelSeedDoneRef.current = true;
+    const currentPlayers = allPlayers || [];
+
+    for (const st of WAGHAMBA_STUDENTS_DATA) {
+      const existing = currentPlayers.find(
+        (pl) =>
+          (pl.std === st.std && pl.serialNumber === st.rollNo) ||
+          (st.apaarId && pl.apaarId === st.apaarId) ||
+          (pl.std === st.std && pl.nameMarathi && pl.nameMarathi === st.nameMarathi)
+      );
+
+      const targetId = existing
+        ? existing.id
+        : `${targetSchoolId || user.uid}_std${st.std}_${st.rollNo.padStart(2, '0')}`;
+
+      const payload: Partial<Player> = {
+        ...(existing || {}),
+        id: targetId,
+        std: existing?.std || st.std,
+        serialNumber: existing?.serialNumber || st.rollNo,
+        name: st.name || existing?.name || '',
+        nameMarathi: st.nameMarathi || existing?.nameMarathi || '',
+        motherName: st.motherName || existing?.motherName || '',
+        fatherName: st.fatherName || existing?.fatherName || '',
+        dob: st.dob || existing?.dob || '',
+        age: st.age || existing?.age || 0,
+        gender: existing?.gender || st.gender,
+        bloodGroup:
+          existing?.bloodGroup && existing.bloodGroup !== 'None'
+            ? existing.bloodGroup
+            : st.bloodGroup || 'None',
+        apaarId: st.apaarId || existing?.apaarId || '',
+        saralId: st.saralId || existing?.saralId || st.apaarId || st.rollNo,
+        generalRegisterNumber: existing?.generalRegisterNumber || st.apaarId || '',
+        village: st.village || existing?.village || '',
+        taluka: st.taluka || existing?.taluka || 'बागलाण',
+        district: st.district || existing?.district || 'नाशिक',
+        pincode: st.pincode || existing?.pincode || '423302',
+        address: st.address || existing?.address || '',
+        parentName: st.parentName || existing?.parentName || '',
+        mobileNumber: st.mobileNumber || existing?.mobileNumber || '',
+        parentMobile1: st.parentMobile1 || existing?.parentMobile1 || '',
+        category: existing?.category || 'student',
+        sports: existing?.sports && existing.sports.length > 0 ? existing.sports : [],
+        history: existing?.history || 'No',
+        ownerId: user.uid,
+        schoolId: targetSchoolId || user.uid,
+        academicYear: selectedYear,
+        updatedAt: new Date().toISOString(),
+      };
+
+      setDocumentNonBlocking(doc(db, 'players', targetId), payload, { merge: true });
+    }
+
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(seedKey, 'done');
+    }
+  }, [user, db, isActive, playersLoading, allPlayers, targetSchoolId, selectedYear]);
+
   // Aggregated Data Object
   const aggregatedData = useMemo(() => {
     const rawPlayers = allPlayers || [];
