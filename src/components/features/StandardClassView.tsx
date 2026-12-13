@@ -137,7 +137,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
     bloodGroup: 'None'
   });
 
-  const [batchWeightMap, setBatchWeightMap] = useState<Record<string, { name: string; nameMarathi: string; serialNumber: string; generalRegisterNumber: string; weight: string; height: string; dob: string }>>({});
+  const [batchWeightMap, setBatchWeightMap] = useState<Record<string, { name: string; nameMarathi: string; gender: 'Male' | 'Female'; serialNumber: string; generalRegisterNumber: string; weight: string; height: string; dob: string }>>({});
 
   const editingAgeValidation = useMemo(() => getAgeValidation(editingPlayer?.dob), [editingPlayer?.dob]);
   const newStudentAgeValidation = useMemo(() => getAgeValidation(newStudentData.dob), [newStudentData.dob]);
@@ -431,9 +431,10 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
     let count = 0;
     Object.entries(batchWeightMap).forEach(([playerId, data]) => {
       const player = students.find((p: any) => p.id === playerId);
-      if (player && (data.name !== undefined || data.nameMarathi !== undefined || data.weight !== undefined || data.height !== undefined || data.serialNumber !== undefined || data.generalRegisterNumber !== undefined || data.dob !== undefined)) {
+      if (player && (data.name !== undefined || data.nameMarathi !== undefined || data.gender !== undefined || data.weight !== undefined || data.height !== undefined || data.serialNumber !== undefined || data.generalRegisterNumber !== undefined || data.dob !== undefined)) {
         const nameStr = data.name !== undefined ? data.name.trim() : (player.name || '');
         const nameMarathiStr = data.nameMarathi !== undefined ? data.nameMarathi.trim() : (player.nameMarathi || '');
+        const genderVal: 'Male' | 'Female' = data.gender === 'Female' ? 'Female' : (data.gender === 'Male' ? 'Male' : (player.gender === 'Female' ? 'Female' : 'Male'));
         const hStr = data.height !== undefined ? data.height : (player.height || '');
         const wStr = data.weight !== undefined ? data.weight : (player.weight || '');
         const rollStr = data.serialNumber !== undefined ? data.serialNumber : (player.serialNumber || '');
@@ -456,6 +457,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
           ...player,
           name: nameStr || nameMarathiStr || player.name,
           nameMarathi: nameMarathiStr || nameStr || player.nameMarathi,
+          gender: genderVal,
           serialNumber: rollStr,
           generalRegisterNumber: grStr,
           weight: wStr,
@@ -644,13 +646,14 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
              <UserPlus className="w-4 h-4" /> {isMarathiView ? 'थेट नाव नोंदवा' : 'Direct Add Student'}
            </Button>
            <Button onClick={() => {
-             const initialMap: Record<string, { name: string; nameMarathi: string; serialNumber: string; generalRegisterNumber: string; weight: string; height: string; dob: string }> = {};
+             const initialMap: Record<string, { name: string; nameMarathi: string; gender: 'Male' | 'Female'; serialNumber: string; generalRegisterNumber: string; weight: string; height: string; dob: string }> = {};
              students.forEach((s: any) => {
                const cleanEn = formatFullNameWithoutMother(s.name, s.motherName);
                const cleanMr = formatFullNameWithoutMother(s.nameMarathi || transliterateEnglishToMarathi(cleanEn) || '', s.motherName);
                initialMap[s.id] = { 
                  name: cleanEn,
                  nameMarathi: cleanMr,
+                 gender: s.gender === 'Female' ? 'Female' : 'Male',
                  serialNumber: s.serialNumber || '', 
                  generalRegisterNumber: s.generalRegisterNumber || '',
                  weight: s.weight || '', 
@@ -1569,6 +1572,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                   <TableHead className="w-[90px] font-black text-xs text-center">{isMarathiView ? 'हजेरी क्र.' : 'Roll No'}</TableHead>
                   <TableHead className="w-[120px] font-black text-xs text-center">{isMarathiView ? 'G.R. No.' : 'G.R. Number'}</TableHead>
                   <TableHead className="font-black text-xs min-w-[230px]">{isMarathiView ? 'विद्यार्थ्याचे पूर्ण नाव (नाव वडील आडनाव)' : 'Student Full Name'}</TableHead>
+                  <TableHead className="w-[120px] text-center font-black text-xs">{isMarathiView ? 'लिंग (मुलगा/मुलगी)' : 'Gender'}</TableHead>
                   <TableHead className="w-[150px] text-center font-black text-xs">{isMarathiView ? 'जन्मतारीख (DOB)' : 'Date of Birth (DOB)'}</TableHead>
                   <TableHead className="w-[100px] text-center font-black text-xs">{isMarathiView ? 'वजन (kg)' : 'Weight (kg)'}</TableHead>
                   <TableHead className="w-[100px] text-center font-black text-xs">{isMarathiView ? 'उंची (cm)' : 'Height (cm)'}</TableHead>
@@ -1580,6 +1584,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                   const currentVals = batchWeightMap[student.id] || { 
                     name: student.name || '',
                     nameMarathi: student.nameMarathi || transliterateEnglishToMarathi(student.name) || '',
+                    gender: student.gender === 'Female' ? 'Female' : 'Male',
                     serialNumber: student.serialNumber || '', 
                     generalRegisterNumber: student.generalRegisterNumber || '',
                     weight: student.weight || '', 
@@ -1635,6 +1640,25 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                             className="h-8 font-semibold text-[11px] rounded-lg border border-primary/15 text-muted-foreground focus:text-foreground focus:border-primary"
                           />
                         </div>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <Select
+                          value={currentVals.gender}
+                          onValueChange={(val: 'Male' | 'Female') =>
+                            setBatchWeightMap({
+                              ...batchWeightMap,
+                              [student.id]: { ...currentVals, gender: val },
+                            })
+                          }
+                        >
+                          <SelectTrigger className="h-10 w-[115px] font-bold text-xs rounded-lg border-2 border-primary/20 bg-background mx-auto">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Male">{isMarathiView ? 'मुलगा (Male)' : 'Male'}</SelectItem>
+                            <SelectItem value="Female">{isMarathiView ? 'मुलगी (Female)' : 'Female'}</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </TableCell>
                       <TableCell className="text-center">
                         <Input 
