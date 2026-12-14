@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useDeferredValue } from 'react';
 import Image from 'next/image';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -111,6 +111,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
   const [selectedIdentityPlayer, setSelectedIdentityPlayer] = useState<Player | null>(null);
   const [isMarathiView, setIsMarathiView] = useState(language === 'Marathi');
   const [searchTerm, setSearchTerm] = useState("");
+  const deferredSearchTerm = useDeferredValue(searchTerm);
   const [auditFilter, setAuditFilter] = useState<StudentAuditFilter>('all');
   const [isExcelOpen, setIsExcelOpen] = useState(false);
 
@@ -164,10 +165,10 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
     return [...stdPlayers]
       .filter((p: any) => matchesAuditFilter(p, auditFilter))
       .filter((p: any) => {
-        const query = searchTerm.toLowerCase();
+        const query = deferredSearchTerm.toLowerCase();
         return (p.name || "").toLowerCase().includes(query) || 
-               (p.nameMarathi || "").includes(searchTerm) ||
-               (p.generalRegisterNumber || "").includes(searchTerm) ||
+               (p.nameMarathi || "").includes(deferredSearchTerm) ||
+               (p.generalRegisterNumber || "").includes(deferredSearchTerm) ||
                (p.saralId || "").toLowerCase().includes(query) ||
                (p.apaarId || "").toLowerCase().includes(query);
       })
@@ -175,7 +176,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
         if (a.gender !== b.gender) return a.gender === 'Male' ? -1 : 1;
         return (parseInt(a.serialNumber) || 0) - (parseInt(b.serialNumber) || 0);
       });
-  }, [stdPlayers, auditFilter, searchTerm]);
+  }, [stdPlayers, auditFilter, deferredSearchTerm]);
 
   const getBmiStatus = (bmi: number) => {
     if (bmi < 18.5) return { en: "Underweight", mr: "कमी वजन" };
@@ -794,7 +795,7 @@ export function StandardClassView({ store, std, language = 'English' }: { store:
                   student.motherName
                 );
                 return (
-                  <TableRow key={student.id} className="hover:bg-primary/5 h-16">
+                  <TableRow key={student.id} className="hover:bg-primary/5 h-16 smooth-row">
                     <TableCell className="pl-8">
                       <Badge variant="secondary" className="font-black text-xs h-9 w-9 flex items-center justify-center rounded-lg bg-primary/5 text-primary border-primary/10">
                         {student.serialNumber || '0'}

@@ -1097,9 +1097,14 @@ export default function WaghambaApp() {
                 key={tab.id} 
                 onClick={() => {
                   triggerHaptic('light');
-                  setActiveTab(tab.id);
-                  if (tab.id === 'home') setSubTab('overview');
-                  else if (tab.id === 'students') setSubTab('list');
+                  React.startTransition(() => {
+                    setActiveTab(tab.id);
+                    if (tab.id === 'home') setSubTab('overview');
+                    else if (tab.id === 'students') setSubTab('list');
+                  });
+                  if (typeof window !== 'undefined') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
                 }} 
                 data-active={activeTab === tab.id} 
                 className={cn("google-nav-item flex-1 min-w-0 max-w-[72px] sm:max-w-[90px] flex flex-col items-center gap-0.5 transition-all", activeTab === tab.id ? "text-primary" : "text-muted-foreground")}
