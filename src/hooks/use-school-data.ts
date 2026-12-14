@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useEffect, useCallback, useRef } from "react";
-import { collection, doc, query, where, onSnapshot, getDocs, deleteDoc } from "firebase/firestore";
+import { collection, doc, query, where, onSnapshot, getDocs, deleteDoc, writeBatch } from "firebase/firestore";
 import { useFirestore, useDoc, useMemoFirebase, useUser, useCollection } from "@/firebase";
 import type {
   Player,
@@ -483,6 +483,8 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
 
     excelSeedDoneRef.current = true;
     const currentPlayers = allPlayers || [];
+    const batch = writeBatch(db);
+    let opCount = 0;
 
     for (const st of WAGHAMBA_STUDENTS_DATA) {
       const existing = currentPlayers.find(
@@ -532,7 +534,14 @@ export function useSchoolData(isActive: boolean = true, activeTabScope?: string)
         updatedAt: new Date().toISOString(),
       };
 
-      setDocumentNonBlocking(doc(db, 'players', targetId), payload, { merge: true });
+      batch.set(doc(db, 'players', targetId), payload, { merge: true });
+      opCount++;
+    }
+
+    if (opCount > 0) {
+      batch.commit().catch((err) => {
+        console.warn('WGB: Excel student batch sync notice:', err);
+      });
     }
 
     if (typeof window !== 'undefined') {

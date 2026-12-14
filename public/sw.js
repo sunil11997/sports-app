@@ -4,11 +4,10 @@
  * Private Firestore/Auth traffic is passed through directly to allow IndexedDB offline persistence.
  */
 
-const CACHE_NAME = 'wgb-sports-v6.4';
+const CACHE_NAME = 'wgb-sports-v6.5';
 
-// Essential Static Assets to pre-cache
+// Essential Static Assets to pre-cache (never pre-cache '/' HTML so deployments never serve stale chunk hashes)
 const STATIC_PRECACHE = [
-  '/',
   '/offline.html',
   '/manifest.webmanifest',
   '/app-logo.png',
@@ -77,7 +76,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Handle Static Assets & Pages
+  // Never cache HTML navigation requests so mobile always gets fresh chunk hashes
+  if (event.request.mode === 'navigate' || event.request.headers.get('accept')?.includes('text/html')) {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match('/offline.html'))
+    );
+    return;
+  }
+
+  // Handle Static Assets
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
@@ -93,10 +100,6 @@ self.addEventListener('fetch', (event) => {
         return caches.match(event.request).then((cachedResponse) => {
           if (cachedResponse) {
             return cachedResponse;
-          }
-          // If HTML navigation failed while offline, serve offline fallback
-          if (event.request.headers.get('accept')?.includes('text/html')) {
-            return caches.match('/offline.html');
           }
           return new Response('Network unavailable', { status: 503, statusText: 'Service Unavailable' });
         });

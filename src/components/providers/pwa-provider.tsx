@@ -86,28 +86,37 @@ export function PWAProvider({ children }: { children: React.ReactNode }) {
         console.log('WGB: App successfully installed to device!');
       });
 
-      // Auto-recover from chunk loading errors (e.g. after deployments or cache mismatch)
+      // Auto-recover from chunk loading errors (e.g. after deployments or cache mismatch) with strict 1-retry cap
       const handleChunkError = (err: any) => {
         const message = err?.message || err?.reason?.message || String(err?.reason || err || '');
-        const isChunkError = 
-          message.includes('Loading chunk') || 
-          message.includes('ChunkLoadError') || 
+        const isChunkError =
+          message.includes('Loading chunk') ||
+          message.includes('ChunkLoadError') ||
           message.includes('Failed to fetch dynamically imported module') ||
           message.includes('loading CSS chunk');
 
         if (isChunkError) {
-          const lastReload = sessionStorage.getItem('wgb_chunk_reload_time');
+          const retryCount = parseInt(sessionStorage.getItem('wgb_chunk_reload_count') || '0', 10);
+          const lastReload = parseInt(sessionStorage.getItem('wgb_chunk_reload_time') || '0', 10);
           const now = Date.now();
-          if (!lastReload || now - parseInt(lastReload) > 8000) {
+          if (retryCount < 1 && (!lastReload || now - lastReload > 15000)) {
+            sessionStorage.setItem('wgb_chunk_reload_count', String(retryCount + 1));
             sessionStorage.setItem('wgb_chunk_reload_time', now.toString());
-            console.warn('WGB: ChunkLoadError intercepted. Refreshing to load latest bundle...');
-            // Unregister old service worker if needed, then reload
-            if ('serviceWorker' in navigator) {
-              navigator.serviceWorker.getRegistrations().then(regs => {
-                regs.forEach(r => r.update());
-              });
+            console.warn('WGB: ChunkLoadError intercepted. Clearing caches before single reload...');
+            const cleanups: Promise<any>[] = [];
+            if ('caches' in window && window.caches) {
+              cleanups.push(
+                window.caches.keys().then((names) => Promise.all(names.map((n) => window.caches.delete(n))))
+              );
             }
-            window.location.reload();
+            if ('serviceWorker' in navigator) {
+              cleanups.push(
+                navigator.serviceWorker.getRegistrations().then((regs) => Promise.all(regs.map((r) => r.update())))
+              );
+            }
+            Promise.allSettled(cleanups).finally(() => {
+              window.location.reload();
+            });
           }
         }
       };

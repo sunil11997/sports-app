@@ -29,15 +29,17 @@ export default function Error({
       ));
 
     if (isChunkError) {
-      const lastReload = sessionStorage.getItem('chunk_reload_time');
+      const retryCount = parseInt(sessionStorage.getItem('wgb_chunk_reload_count') || '0', 10);
+      const lastReload = parseInt(sessionStorage.getItem('chunk_reload_time') || '0', 10);
       const now = Date.now();
-      if (!lastReload || now - parseInt(lastReload) > 5000) {
+      if (retryCount < 1 && (!lastReload || now - lastReload > 15000)) {
+        sessionStorage.setItem('wgb_chunk_reload_count', String(retryCount + 1));
         sessionStorage.setItem('chunk_reload_time', now.toString());
         console.log('Detected chunk loading failure. Purging cache and reloading page...');
         if (typeof window !== 'undefined') {
           if ('caches' in window && window.caches) {
             window.caches.keys().then(names => {
-              Promise.all(names.map(name => window.caches.delete(name))).then(() => {
+              Promise.all(names.map(name => window.caches.delete(name))).finally(() => {
                 window.location.reload();
               });
             });
